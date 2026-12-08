@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+# 独自ドメイン公開後、実際のURLに合わせて変更してください
+Sitemap: https://example.com/sitemap.xml

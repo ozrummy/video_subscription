@@ -1,0 +1,1795 @@
+{
+  "generated_at": "2026-12-08T15:59:38Z",
+  "region": "JP",
+  "stats": {
+    "total": 25,
+    "prime_included": 21,
+    "paid_only": 3,
+    "partial_free": 1,
+    "unknown": 0,
+    "uhd": 25,
+    "hdr": 25,
+    "dolby_vision": 13,
+    "dolby_atmos": 18,
+    "surround_51": 25
+  },
+  "titles": [
+    {
+      "id": "prime-mr-mrs-smith",
+      "tmdb_id": 118642,
+      "media_type": "series",
+      "title_ja": "Mr.&Mrs. スミス",
+      "title_en": "Mr. & Mrs. Smith",
+      "release_year": 2024,
+      "genres": [
+        "アクション",
+        "コメディ",
+        "ドラマ"
+      ],
+      "vote_average": 7.2,
+      "overview": "見知らぬ男女2人が偽装結婚を条件に謎のスパイ機関へ採用され、危険なミッションと夫婦生活の両立に奮闘するスタイリッシュなドラマ。",
+      "backdrop_url": "",
+      "viewing_tier": "prime",
+      "access_methods": [
+        "prime"
+      ],
+      "channels": [],
+      "video_formats": [
+        "UHD",
+        "HDR",
+        "Dolby Vision"
+      ],
+      "audio_formats": [
+        "Dolby Atmos",
+        "5.1ch"
+      ],
+      "accessibility": [
+        "字幕",
+        "音声ガイド"
+      ],
+      "primary_asin": "B0CL9P4J7R",
+      "amazon_url": "https://www.amazon.co.jp/gp/video/detail/B0CL9P4J7R/",
+      "last_checked": "2026-12-08",
+      "editions": [
+        {
+          "asin": "B0CL9P4J7R",
+          "label": "シーズン1",
+          "viewing_tier": "prime",
+          "access_methods": [
+            "prime"
+          ],
+          "channel": "",
+          "video_formats": [
+            "UHD",
+            "HDR",
+            "Dolby Vision"
+          ],
+          "audio_formats": [
+            "Dolby Atmos",
+            "5.1ch"
+          ],
+          "accessibility": [
+            "字幕",
+            "音声ガイド"
+          ],
+          "amazon_url": "https://www.amazon.co.jp/gp/video/detail/B0CL9P4J7R/",
+          "last_checked": "2026-12-08"
+        }
+      ]
+    },
+    {
+      "id": "prime-idea-of-you",
+      "tmdb_id": 1007127,
+      "media_type": "movie",
+      "title_ja": "アイデア・オブ・ユー 〜大人の愛が叶うまで〜",
+      "title_en": "The Idea of You",
+      "release_year": 2024,
+      "genres": [
+        "ロマンス",
+        "コメディ",
+        "ドラマ"
+      ],
+      "vote_average": 7.4,
+      "overview": "40歳のシングルマザーが世界的ボーイズバンドのリードボーカルと運命的な恋に落ちるロマンティック・ドラマ。ライブ演奏シーンの音場が心地よい。",
+      "backdrop_url": "",
+      "viewing_tier": "prime",
+      "access_methods": [
+        "prime"
+      ],
+      "channels": [],
+      "video_formats": [
+        "UHD",
+        "HDR",
+        "Dolby Vision"
+      ],
+      "audio_formats": [
+        "Dolby Atmos",
+        "5.1ch"
+      ],
+      "accessibility": [
+        "字幕",
+        "音声ガイド"
+      ],
+      "primary_asin": "B0CX4J9P1L",
+      "amazon_url": "https://www.amazon.co.jp/gp/video/detail/B0CX4J9P1L/",
+      "last_checked": "2026-12-08",
+      "editions": [
+        {
+          "asin": "B0CX4J9P1L",
+          "label": "本編",
+          "viewing_tier": "prime",
+          "access_methods": [
+            "prime"
+          ],
+          "channel": "",
+          "video_formats": [
+            "UHD",
+            "HDR",
+            "Dolby Vision"
+          ],
+          "audio_formats": [
+            "Dolby Atmos",
+            "5.1ch"
+          ],
+          "accessibility": [
+            "字幕",
+            "音声ガイド"
+          ],
+          "amazon_url": "https://www.amazon.co.jp/gp/video/detail/B0CX4J9P1L/",
+          "last_checked": "2026-12-08"
+        }
+      ]
+    },
+    {
+      "id": "prime-upload",
+      "tmdb_id": 95440,
+      "media_type": "series",
+      "title_ja": "アップロード 〜デジタルなあの世へようこそ〜",
+      "title_en": "Upload",
+      "release_year": 2020,
+      "genres": [
+        "コメディ",
+        "サイエンスフィクション",
+        "謎"
+      ],
+      "vote_average": 7.8,
+      "overview": "死後の意識を豪華な仮想現実リゾートへアップロードできる近未来を舞台に、死の真相と恋愛を描く軽快なSFコメディ。",
+      "backdrop_url": "",
+      "viewing_tier": "prime",
+      "access_methods": [
+        "prime"
+      ],
+      "channels": [],
+      "video_formats": [
+        "UHD",
+        "HDR"
+      ],
+      "audio_formats": [
+        "5.1ch"
+      ],
+      "accessibility": [
+        "字幕",
+        "音声ガイド"
+      ],
+      "primary_asin": "B0876C4P9Q",
+      "amazon_url": "https://www.amazon.co.jp/gp/video/detail/B0876C4P9Q/",
+      "last_checked": "2026-12-08",
+      "editions": [
+        {
+          "asin": "B0876C4P9Q",
+          "label": "シーズン1",
+          "viewing_tier": "prime",
+          "access_methods": [
+            "prime"
+          ],
+          "channel": "",
+          "video_formats": [
+            "UHD",
+            "HDR"
+          ],
+          "audio_formats": [
+            "5.1ch"
+          ],
+          "accessibility": [
+            "字幕",
+            "音声ガイド"
+          ],
+          "amazon_url": "https://www.amazon.co.jp/gp/video/detail/B0876C4P9Q/",
+          "last_checked": "2026-12-08"
+        },
+        {
+          "asin": "B0CH2V7M1K",
+          "label": "シーズン3",
+          "viewing_tier": "prime",
+          "access_methods": [
+            "prime"
+          ],
+          "channel": "",
+          "video_formats": [
+            "UHD",
+            "HDR"
+          ],
+          "audio_formats": [
+            "5.1ch"
+          ],
+          "accessibility": [
+            "字幕",
+            "音声ガイド"
+          ],
+          "amazon_url": "https://www.amazon.co.jp/gp/video/detail/B0CH2V7M1K/",
+          "last_checked": "2026-12-08"
+        }
+      ]
+    },
+    {
+      "id": "prime-yellowstone",
+      "tmdb_id": 73586,
+      "media_type": "series",
+      "title_ja": "イエローストーン",
+      "title_en": "Yellowstone",
+      "release_year": 2018,
+      "genres": [
+        "ドラマ",
+        "西洋"
+      ],
+      "vote_average": 8.2,
+      "overview": "モンタナ州最大の牧場を所有するダットン一家が、開発業者や政治勢力との土地争いを繰り広げる重厚な現代ウエスタン・ドラマ。",
+      "backdrop_url": "",
+      "viewing_tier": "partial",
+      "access_methods": [
+        "prime",
+        "channel"
+      ],
+      "channels": [
+        "Paramount+"
+      ],
+      "video_formats": [
+        "UHD",
+        "HDR"
+      ],
+      "audio_formats": [
+        "5.1ch"
+      ],
+      "accessibility": [
+        "字幕"
+      ],
+      "primary_asin": "B0B2J6N4S1",
+      "amazon_url": "https://www.amazon.co.jp/gp/video/detail/B0B2J6N4S1/",
+      "last_checked": "2026-12-08",
+      "editions": [
+        {
+          "asin": "B0B2J6N4S1",
+          "label": "シーズン1（見放題）",
+          "viewing_tier": "prime",
+          "access_methods": [
+            "prime"
+          ],
+          "channel": "",
+          "video_formats": [
+            "UHD"
+          ],
+          "audio_formats": [
+            "5.1ch"
+          ],
+          "accessibility": [
+            "字幕"
+          ],
+          "amazon_url": "https://www.amazon.co.jp/gp/video/detail/B0B2J6N4S1/",
+          "last_checked": "2026-12-08"
+        },
+        {
+          "asin": "B0C8M1R9T5",
+          "label": "シーズン4（追加チャンネル）",
+          "viewing_tier": "paid",
+          "access_methods": [
+            "channel"
+          ],
+          "channel": "Paramount+",
+          "video_formats": [
+            "UHD",
+            "HDR"
+          ],
+          "audio_formats": [
+            "5.1ch"
+          ],
+          "accessibility": [
+            "字幕"
+          ],
+          "amazon_url": "https://www.amazon.co.jp/gp/video/detail/B0C8M1R9T5/",
+          "last_checked": "2026-12-08"
+        }
+      ]
+    },
+    {
+      "id": "prime-invincible",
+      "tmdb_id": 95557,
+      "media_type": "series",
+      "title_ja": "インビンシブル 〜無敵のヒーロー〜",
+      "title_en": "Invincible",
+      "release_year": 2021,
+      "genres": [
+        "アニメーション",
+        "アクション",
+        "サイエンスフィクション"
+      ],
+      "vote_average": 8.7,
+      "overview": "地球最強のスーパーヒーローを父に持つ高校生マークが、自身の能力覚醒とともに残酷な真実と向き合う大人向けアニメシリーズ。",
+      "backdrop_url": "",
+      "viewing_tier": "prime",
+      "access_methods": [
+        "prime"
+      ],
+      "channels": [],
+      "video_formats": [
+        "UHD",
+        "HDR"
+      ],
+      "audio_formats": [
+        "5.1ch"
+      ],
+      "accessibility": [
+        "字幕",
+        "音声ガイド"
+      ],
+      "primary_asin": "B08WJP55L4",
+      "amazon_url": "https://www.amazon.co.jp/gp/video/detail/B08WJP55L4/",
+      "last_checked": "2026-12-08",
+      "editions": [
+        {
+          "asin": "B08WJP55L4",
+          "label": "シーズン1",
+          "viewing_tier": "prime",
+          "access_methods": [
+            "prime"
+          ],
+          "channel": "",
+          "video_formats": [
+            "UHD",
+            "HDR"
+          ],
+          "audio_formats": [
+            "5.1ch"
+          ],
+          "accessibility": [
+            "字幕",
+            "音声ガイド"
+          ],
+          "amazon_url": "https://www.amazon.co.jp/gp/video/detail/B08WJP55L4/",
+          "last_checked": "2026-12-08"
+        },
+        {
+          "asin": "B0CH9D6L2R",
+          "label": "シーズン2",
+          "viewing_tier": "prime",
+          "access_methods": [
+            "prime"
+          ],
+          "channel": "",
+          "video_formats": [
+            "UHD",
+            "HDR"
+          ],
+          "audio_formats": [
+            "5.1ch"
+          ],
+          "accessibility": [
+            "字幕",
+            "音声ガイド"
+          ],
+          "amazon_url": "https://www.amazon.co.jp/gp/video/detail/B0CH9D6L2R/",
+          "last_checked": "2026-12-08"
+        }
+      ]
+    },
+    {
+      "id": "prime-oppenheimer",
+      "tmdb_id": 872585,
+      "media_type": "movie",
+      "title_ja": "オッペンハイマー",
+      "title_en": "Oppenheimer",
+      "release_year": 2023,
+      "genres": [
+        "ドラマ",
+        "履歴"
+      ],
+      "vote_average": 8.1,
+      "overview": "原爆開発計画「マンハッタン計画」を指揮した物理学者ロバート・オッペンハイマーの栄光と苦悩をクリストファー・ノーラン監督が描いた歴史大作。",
+      "backdrop_url": "",
+      "viewing_tier": "paid",
+      "access_methods": [
+        "rent",
+        "buy"
+      ],
+      "channels": [],
+      "video_formats": [
+        "UHD",
+        "HDR"
+      ],
+      "audio_formats": [
+        "5.1ch"
+      ],
+      "accessibility": [
+        "字幕"
+      ],
+      "primary_asin": "B0D18W5K3P",
+      "amazon_url": "https://www.amazon.co.jp/gp/video/detail/B0D18W5K3P/",
+      "last_checked": "2026-12-08",
+      "editions": [
+        {
+          "asin": "B0D18W5K3P",
+          "label": "本編（レンタル・購入）",
+          "viewing_tier": "paid",
+          "access_methods": [
+            "rent",
+            "buy"
+          ],
+          "channel": "",
+          "video_formats": [
+            "UHD",
+            "HDR"
+          ],
+          "audio_formats": [
+            "5.1ch"
+          ],
+          "accessibility": [
+            "字幕"
+          ],
+          "amazon_url": "https://www.amazon.co.jp/gp/video/detail/B0D18W5K3P/",
+          "last_checked": "2026-12-08"
+        }
+      ]
+    },
+    {
+      "id": "prime-good-night-oppy",
+      "tmdb_id": 786665,
+      "media_type": "movie",
+      "title_ja": "グッド・ナイト・オッピー",
+      "title_en": "Good Night Oppy",
+      "release_year": 2022,
+      "genres": [
+        "ドキュメンタリー",
+        "サイエンスフィクション"
+      ],
+      "vote_average": 7.9,
+      "overview": "90日間の任務予定から約15年間も火星を探査し続けた探査車オポチュニティとNASA技術者たちの絆を描く感動作。ILMのVFXと立体音響が高評価。",
+      "backdrop_url": "",
+      "viewing_tier": "prime",
+      "access_methods": [
+        "prime"
+      ],
+      "channels": [],
+      "video_formats": [
+        "UHD",
+        "HDR"
+      ],
+      "audio_formats": [
+        "Dolby Atmos",
+        "5.1ch"
+      ],
+      "accessibility": [
+        "字幕",
+        "音声ガイド"
+      ],
+      "primary_asin": "B0B6K4M9R1",
+      "amazon_url": "https://www.amazon.co.jp/gp/video/detail/B0B6K4M9R1/",
+      "last_checked": "2026-12-08",
+      "editions": [
+        {
+          "asin": "B0B6K4M9R1",
+          "label": "本編",
+          "viewing_tier": "prime",
+          "access_methods": [
+            "prime"
+          ],
+          "channel": "",
+          "video_formats": [
+            "UHD",
+            "HDR"
+          ],
+          "audio_formats": [
+            "Dolby Atmos",
+            "5.1ch"
+          ],
+          "accessibility": [
+            "字幕",
+            "音声ガイド"
+          ],
+          "amazon_url": "https://www.amazon.co.jp/gp/video/detail/B0B6K4M9R1/",
+          "last_checked": "2026-12-08"
+        }
+      ]
+    },
+    {
+      "id": "prime-godzilla-minus-one",
+      "tmdb_id": 940721,
+      "media_type": "movie",
+      "title_ja": "ゴジラ-1.0",
+      "title_en": "Godzilla Minus One",
+      "release_year": 2023,
+      "genres": [
+        "サイエンスフィクション",
+        "アクション",
+        "ホラー"
+      ],
+      "vote_average": 7.6,
+      "overview": "戦後日本の焦土に突如現れたゴジラと、絶望に抗う人々の姿を描く山崎貴監督作。重低音の咆哮と破壊音がホームシアターで圧巻の迫力を放つ。",
+      "backdrop_url": "",
+      "viewing_tier": "prime",
+      "access_methods": [
+        "prime"
+      ],
+      "channels": [],
+      "video_formats": [
+        "UHD",
+        "HDR"
+      ],
+      "audio_formats": [
+        "5.1ch"
+      ],
+      "accessibility": [
+        "字幕"
+      ],
+      "primary_asin": "B0CY8M3K5N",
+      "amazon_url": "https://www.amazon.co.jp/gp/video/detail/B0CY8M3K5N/",
+      "last_checked": "2026-12-08",
+      "editions": [
+        {
+          "asin": "B0CY8M3K5N",
+          "label": "本編",
+          "viewing_tier": "prime",
+          "access_methods": [
+            "prime"
+          ],
+          "channel": "",
+          "video_formats": [
+            "UHD",
+            "HDR"
+          ],
+          "audio_formats": [
+            "5.1ch"
+          ],
+          "accessibility": [
+            "字幕"
+          ],
+          "amazon_url": "https://www.amazon.co.jp/gp/video/detail/B0CY8M3K5N/",
+          "last_checked": "2026-12-08"
+        }
+      ]
+    },
+    {
+      "id": "prime-sound-of-metal",
+      "tmdb_id": 502033,
+      "media_type": "movie",
+      "title_ja": "サウンド・オブ・メタル 〜聞こえるということ〜",
+      "title_en": "Sound of Metal",
+      "release_year": 2020,
+      "genres": [
+        "ドラマ",
+        "音楽"
+      ],
+      "vote_average": 7.7,
+      "overview": "聴力を失いかけたヘヴィメタル・ドラマーの葛藤と再生を描くアカデミー賞音響賞受賞作。音設計そのものが物語を語る傑作。",
+      "backdrop_url": "",
+      "viewing_tier": "prime",
+      "access_methods": [
+        "prime"
+      ],
+      "channels": [],
+      "video_formats": [
+        "UHD",
+        "HDR"
+      ],
+      "audio_formats": [
+        "5.1ch"
+      ],
+      "accessibility": [
+        "字幕",
+        "音声ガイド"
+      ],
+      "primary_asin": "B08NF2J7Q1",
+      "amazon_url": "https://www.amazon.co.jp/gp/video/detail/B08NF2J7Q1/",
+      "last_checked": "2026-12-08",
+      "editions": [
+        {
+          "asin": "B08NF2J7Q1",
+          "label": "本編",
+          "viewing_tier": "prime",
+          "access_methods": [
+            "prime"
+          ],
+          "channel": "",
+          "video_formats": [
+            "UHD",
+            "HDR"
+          ],
+          "audio_formats": [
+            "5.1ch"
+          ],
+          "accessibility": [
+            "字幕",
+            "音声ガイド"
+          ],
+          "amazon_url": "https://www.amazon.co.jp/gp/video/detail/B08NF2J7Q1/",
+          "last_checked": "2026-12-08"
+        }
+      ]
+    },
+    {
+      "id": "prime-suspiria",
+      "tmdb_id": 361292,
+      "media_type": "movie",
+      "title_ja": "サスペリア",
+      "title_en": "Suspiria",
+      "release_year": 2018,
+      "genres": [
+        "ホラー",
+        "謎",
+        "スリラー"
+      ],
+      "vote_average": 6.9,
+      "overview": "1977年ベルリンの名門舞踊団に入団した若きダンサーが、学園の奥底に潜む恐怖と狂気に呑み込まれていくルカ・グァダニーノ監督作。",
+      "backdrop_url": "",
+      "viewing_tier": "prime",
+      "access_methods": [
+        "prime"
+      ],
+      "channels": [],
+      "video_formats": [
+        "UHD",
+        "HDR"
+      ],
+      "audio_formats": [
+        "Dolby Atmos",
+        "5.1ch"
+      ],
+      "accessibility": [
+        "字幕"
+      ],
+      "primary_asin": "B07Q6H2K8W",
+      "amazon_url": "https://www.amazon.co.jp/gp/video/detail/B07Q6H2K8W/",
+      "last_checked": "2026-12-08",
+      "editions": [
+        {
+          "asin": "B07Q6H2K8W",
+          "label": "本編",
+          "viewing_tier": "prime",
+          "access_methods": [
+            "prime"
+          ],
+          "channel": "",
+          "video_formats": [
+            "UHD",
+            "HDR"
+          ],
+          "audio_formats": [
+            "Dolby Atmos",
+            "5.1ch"
+          ],
+          "accessibility": [
+            "字幕"
+          ],
+          "amazon_url": "https://www.amazon.co.jp/gp/video/detail/B07Q6H2K8W/",
+          "last_checked": "2026-12-08"
+        }
+      ]
+    },
+    {
+      "id": "prime-accountant-2",
+      "tmdb_id": 870028,
+      "media_type": "movie",
+      "title_ja": "ザ・コンサルタント2",
+      "title_en": "The Accountant 2",
+      "release_year": 2025,
+      "genres": [
+        "アクション",
+        "犯罪",
+        "スリラー"
+      ],
+      "vote_average": 7.3,
+      "overview": "天才会計士クリスチャン・ウルフが弟ブラクストンとタッグを組み、元財務省幹部の暗殺事件の裏にある国際的な陰謀に迫るアクション・スリラー。",
+      "backdrop_url": "",
+      "viewing_tier": "prime",
+      "access_methods": [
+        "prime"
+      ],
+      "channels": [],
+      "video_formats": [
+        "UHD",
+        "HDR",
+        "Dolby Vision"
+      ],
+      "audio_formats": [
+        "Dolby Atmos",
+        "5.1ch"
+      ],
+      "accessibility": [
+        "字幕",
+        "音声ガイド"
+      ],
+      "primary_asin": "B0F4M2H8K7",
+      "amazon_url": "https://www.amazon.co.jp/gp/video/detail/B0F4M2H8K7/",
+      "last_checked": "2026-12-08",
+      "editions": [
+        {
+          "asin": "B0F4M2H8K7",
+          "label": "本編",
+          "viewing_tier": "prime",
+          "access_methods": [
+            "prime"
+          ],
+          "channel": "",
+          "video_formats": [
+            "UHD",
+            "HDR",
+            "Dolby Vision"
+          ],
+          "audio_formats": [
+            "Dolby Atmos",
+            "5.1ch"
+          ],
+          "accessibility": [
+            "字幕",
+            "音声ガイド"
+          ],
+          "amazon_url": "https://www.amazon.co.jp/gp/video/detail/B0F4M2H8K7/",
+          "last_checked": "2026-12-08"
+        }
+      ]
+    },
+    {
+      "id": "prime-the-boys",
+      "tmdb_id": 76479,
+      "media_type": "series",
+      "title_ja": "ザ・ボーイズ",
+      "title_en": "The Boys",
+      "release_year": 2019,
+      "genres": [
+        "アクション",
+        "サイエンスフィクション",
+        "コメディ"
+      ],
+      "vote_average": 8.5,
+      "overview": "巨大企業ヴォート社に管理された腐敗スーパーヒーロー集団に、特殊能力を持たない自警団が立ち向かう痛快ブラック・アクションドラマ。",
+      "backdrop_url": "",
+      "viewing_tier": "prime",
+      "access_methods": [
+        "prime"
+      ],
+      "channels": [],
+      "video_formats": [
+        "UHD",
+        "HDR",
+        "Dolby Vision"
+      ],
+      "audio_formats": [
+        "Dolby Atmos",
+        "5.1ch"
+      ],
+      "accessibility": [
+        "字幕",
+        "音声ガイド"
+      ],
+      "primary_asin": "B07QNN9G1Y",
+      "amazon_url": "https://www.amazon.co.jp/gp/video/detail/B07QNN9G1Y/",
+      "last_checked": "2026-12-08",
+      "editions": [
+        {
+          "asin": "B07QNN9G1Y",
+          "label": "シーズン1",
+          "viewing_tier": "prime",
+          "access_methods": [
+            "prime"
+          ],
+          "channel": "",
+          "video_formats": [
+            "UHD",
+            "HDR"
+          ],
+          "audio_formats": [
+            "5.1ch"
+          ],
+          "accessibility": [
+            "字幕",
+            "音声ガイド"
+          ],
+          "amazon_url": "https://www.amazon.co.jp/gp/video/detail/B07QNN9G1Y/",
+          "last_checked": "2026-12-08"
+        },
+        {
+          "asin": "B0CT8H2M4Q",
+          "label": "シーズン4",
+          "viewing_tier": "prime",
+          "access_methods": [
+            "prime"
+          ],
+          "channel": "",
+          "video_formats": [
+            "UHD",
+            "HDR",
+            "Dolby Vision"
+          ],
+          "audio_formats": [
+            "Dolby Atmos",
+            "5.1ch"
+          ],
+          "accessibility": [
+            "字幕",
+            "音声ガイド"
+          ],
+          "amazon_url": "https://www.amazon.co.jp/gp/video/detail/B0CT8H2M4Q/",
+          "last_checked": "2026-12-08"
+        }
+      ]
+    },
+    {
+      "id": "prime-citadel",
+      "tmdb_id": 114922,
+      "media_type": "series",
+      "title_ja": "シタデル",
+      "title_en": "Citadel",
+      "release_year": 2023,
+      "genres": [
+        "アクション",
+        "ドラマ",
+        "スリラー"
+      ],
+      "vote_average": 6.8,
+      "overview": "記憶を消された独立系スパイ組織シタデルのエージェントたちが、世界的シンジケート「マンティコア」の陰謀に挑むハイバジェット・スパイシリーズ。",
+      "backdrop_url": "",
+      "viewing_tier": "prime",
+      "access_methods": [
+        "prime"
+      ],
+      "channels": [],
+      "video_formats": [
+        "UHD",
+        "HDR",
+        "Dolby Vision"
+      ],
+      "audio_formats": [
+        "Dolby Atmos",
+        "5.1ch"
+      ],
+      "accessibility": [
+        "字幕",
+        "音声ガイド"
+      ],
+      "primary_asin": "B0BY5K2W8N",
+      "amazon_url": "https://www.amazon.co.jp/gp/video/detail/B0BY5K2W8N/",
+      "last_checked": "2026-12-08",
+      "editions": [
+        {
+          "asin": "B0BY5K2W8N",
+          "label": "シーズン1",
+          "viewing_tier": "prime",
+          "access_methods": [
+            "prime"
+          ],
+          "channel": "",
+          "video_formats": [
+            "UHD",
+            "HDR",
+            "Dolby Vision"
+          ],
+          "audio_formats": [
+            "Dolby Atmos",
+            "5.1ch"
+          ],
+          "accessibility": [
+            "字幕",
+            "音声ガイド"
+          ],
+          "amazon_url": "https://www.amazon.co.jp/gp/video/detail/B0BY5K2W8N/",
+          "last_checked": "2026-12-08"
+        }
+      ]
+    },
+    {
+      "id": "prime-shin-evangelion",
+      "tmdb_id": 283566,
+      "media_type": "movie",
+      "title_ja": "シン・エヴァンゲリオン劇場版",
+      "title_en": "Evangelion: 3.0+1.0 Thrice Upon a Time",
+      "release_year": 2021,
+      "genres": [
+        "アニメーション",
+        "サイエンスフィクション",
+        "ドラマ"
+      ],
+      "vote_average": 8.2,
+      "overview": "『ヱヴァンゲリヲン新劇場版』シリーズの完結編。パリ奪還作戦から最終決戦まで、緻密なサラウンド定位と重低音が際立つ。",
+      "backdrop_url": "",
+      "viewing_tier": "prime",
+      "access_methods": [
+        "prime"
+      ],
+      "channels": [],
+      "video_formats": [
+        "UHD",
+        "HDR"
+      ],
+      "audio_formats": [
+        "5.1ch"
+      ],
+      "accessibility": [
+        "字幕"
+      ],
+      "primary_asin": "B098P6T2M9",
+      "amazon_url": "https://www.amazon.co.jp/gp/video/detail/B098P6T2M9/",
+      "last_checked": "2026-12-08",
+      "editions": [
+        {
+          "asin": "B098P6T2M9",
+          "label": "本編",
+          "viewing_tier": "prime",
+          "access_methods": [
+            "prime"
+          ],
+          "channel": "",
+          "video_formats": [
+            "UHD",
+            "HDR"
+          ],
+          "audio_formats": [
+            "5.1ch"
+          ],
+          "accessibility": [
+            "字幕"
+          ],
+          "amazon_url": "https://www.amazon.co.jp/gp/video/detail/B098P6T2M9/",
+          "last_checked": "2026-12-08"
+        }
+      ]
+    },
+    {
+      "id": "prime-terminal-list",
+      "tmdb_id": 120911,
+      "media_type": "series",
+      "title_ja": "ターミナル・リスト",
+      "title_en": "The Terminal List",
+      "release_year": 2022,
+      "genres": [
+        "アクション",
+        "スリラー",
+        "ドラマ"
+      ],
+      "vote_average": 8.1,
+      "overview": "極秘任務で小隊全員を失ったネイビーシールズの隊長リースが、事件の裏に潜む巨大な陰謀を暴き復讐を果たすミリタリー・スリラー。",
+      "backdrop_url": "",
+      "viewing_tier": "prime",
+      "access_methods": [
+        "prime"
+      ],
+      "channels": [],
+      "video_formats": [
+        "UHD",
+        "HDR"
+      ],
+      "audio_formats": [
+        "Dolby Atmos",
+        "5.1ch"
+      ],
+      "accessibility": [
+        "字幕",
+        "音声ガイド"
+      ],
+      "primary_asin": "B09W4D8K2T",
+      "amazon_url": "https://www.amazon.co.jp/gp/video/detail/B09W4D8K2T/",
+      "last_checked": "2026-12-08",
+      "editions": [
+        {
+          "asin": "B09W4D8K2T",
+          "label": "シーズン1",
+          "viewing_tier": "prime",
+          "access_methods": [
+            "prime"
+          ],
+          "channel": "",
+          "video_formats": [
+            "UHD",
+            "HDR"
+          ],
+          "audio_formats": [
+            "Dolby Atmos",
+            "5.1ch"
+          ],
+          "accessibility": [
+            "字幕",
+            "音声ガイド"
+          ],
+          "amazon_url": "https://www.amazon.co.jp/gp/video/detail/B09W4D8K2T/",
+          "last_checked": "2026-12-08"
+        }
+      ]
+    },
+    {
+      "id": "prime-dune-part-two",
+      "tmdb_id": 693134,
+      "media_type": "movie",
+      "title_ja": "デューン 砂の惑星 PART2",
+      "title_en": "Dune: Part Two",
+      "release_year": 2024,
+      "genres": [
+        "サイエンスフィクション",
+        "アドベンチャー",
+        "ドラマ"
+      ],
+      "vote_average": 8.2,
+      "overview": "砂の惑星アラキスでフレメンと行動を共にするポール・アトレイデスが、壮大な反撃と運命の選択へと向かうSF叙事詩。重低音と空間表現の最高峰。",
+      "backdrop_url": "",
+      "viewing_tier": "paid",
+      "access_methods": [
+        "rent",
+        "buy"
+      ],
+      "channels": [],
+      "video_formats": [
+        "UHD",
+        "HDR",
+        "Dolby Vision"
+      ],
+      "audio_formats": [
+        "Dolby Atmos",
+        "5.1ch"
+      ],
+      "accessibility": [
+        "字幕"
+      ],
+      "primary_asin": "B0CX7T4N8V",
+      "amazon_url": "https://www.amazon.co.jp/gp/video/detail/B0CX7T4N8V/",
+      "last_checked": "2026-12-08",
+      "editions": [
+        {
+          "asin": "B0CX7T4N8V",
+          "label": "本編（レンタル・購入）",
+          "viewing_tier": "paid",
+          "access_methods": [
+            "rent",
+            "buy"
+          ],
+          "channel": "",
+          "video_formats": [
+            "UHD",
+            "HDR",
+            "Dolby Vision"
+          ],
+          "audio_formats": [
+            "Dolby Atmos",
+            "5.1ch"
+          ],
+          "accessibility": [
+            "字幕"
+          ],
+          "amazon_url": "https://www.amazon.co.jp/gp/video/detail/B0CX7T4N8V/",
+          "last_checked": "2026-12-08"
+        }
+      ]
+    },
+    {
+      "id": "prime-tomorrow-war",
+      "tmdb_id": 588228,
+      "media_type": "movie",
+      "title_ja": "トゥモロー・ウォー",
+      "title_en": "The Tomorrow War",
+      "release_year": 2021,
+      "genres": [
+        "アクション",
+        "サイエンスフィクション",
+        "アドベンチャー"
+      ],
+      "vote_average": 7.5,
+      "overview": "2051年からタイムトラベラーが現れ、未知のエイリアンとの戦争に現代の人類が徴兵されるSFアクション大作。爆発音や上空を舞う飛行音がAtmosで映える。",
+      "backdrop_url": "",
+      "viewing_tier": "prime",
+      "access_methods": [
+        "prime"
+      ],
+      "channels": [],
+      "video_formats": [
+        "UHD",
+        "HDR"
+      ],
+      "audio_formats": [
+        "Dolby Atmos",
+        "5.1ch"
+      ],
+      "accessibility": [
+        "字幕",
+        "音声ガイド"
+      ],
+      "primary_asin": "B093C7P1S8",
+      "amazon_url": "https://www.amazon.co.jp/gp/video/detail/B093C7P1S8/",
+      "last_checked": "2026-12-08",
+      "editions": [
+        {
+          "asin": "B093C7P1S8",
+          "label": "本編",
+          "viewing_tier": "prime",
+          "access_methods": [
+            "prime"
+          ],
+          "channel": "",
+          "video_formats": [
+            "UHD",
+            "HDR"
+          ],
+          "audio_formats": [
+            "Dolby Atmos",
+            "5.1ch"
+          ],
+          "accessibility": [
+            "字幕",
+            "音声ガイド"
+          ],
+          "amazon_url": "https://www.amazon.co.jp/gp/video/detail/B093C7P1S8/",
+          "last_checked": "2026-12-08"
+        }
+      ]
+    },
+    {
+      "id": "prime-top-gun-maverick",
+      "tmdb_id": 361743,
+      "media_type": "movie",
+      "title_ja": "トップガン マーヴェリック",
+      "title_en": "Top Gun: Maverick",
+      "release_year": 2022,
+      "genres": [
+        "アクション",
+        "ドラマ"
+      ],
+      "vote_average": 8.2,
+      "overview": "伝説のパイロット・マーヴェリックが若き精鋭たちを率いて不可能な極秘任務に挑む航空アクション超大作。ジェット戦闘機の音響演出はホームシアター必携。",
+      "backdrop_url": "",
+      "viewing_tier": "paid",
+      "access_methods": [
+        "rent",
+        "buy"
+      ],
+      "channels": [],
+      "video_formats": [
+        "UHD",
+        "HDR"
+      ],
+      "audio_formats": [
+        "Dolby Atmos",
+        "5.1ch"
+      ],
+      "accessibility": [
+        "字幕"
+      ],
+      "primary_asin": "B0B5L9R3D7",
+      "amazon_url": "https://www.amazon.co.jp/gp/video/detail/B0B5L9R3D7/",
+      "last_checked": "2026-12-08",
+      "editions": [
+        {
+          "asin": "B0B5L9R3D7",
+          "label": "本編（レンタル・購入）",
+          "viewing_tier": "paid",
+          "access_methods": [
+            "rent",
+            "buy"
+          ],
+          "channel": "",
+          "video_formats": [
+            "UHD",
+            "HDR"
+          ],
+          "audio_formats": [
+            "Dolby Atmos",
+            "5.1ch"
+          ],
+          "accessibility": [
+            "字幕"
+          ],
+          "amazon_url": "https://www.amazon.co.jp/gp/video/detail/B0B5L9R3D7/",
+          "last_checked": "2026-12-08"
+        }
+      ]
+    },
+    {
+      "id": "prime-jack-ryan",
+      "tmdb_id": 73375,
+      "media_type": "series",
+      "title_ja": "トム・クランシー／CIA分析官 ジャック・ライアン",
+      "title_en": "Tom Clancy's Jack Ryan",
+      "release_year": 2018,
+      "genres": [
+        "アクション",
+        "アドベンチャー",
+        "ドラマ"
+      ],
+      "vote_average": 7.7,
+      "overview": "CIA分析官ジャック・ライアンが国際テロ組織の資金網を追うなかで現場作戦へと巻き込まれていく本格スパイ・スリラー。全シーズンを通して立体音響の迫力が際立つ代表作。",
+      "backdrop_url": "",
+      "viewing_tier": "prime",
+      "access_methods": [
+        "prime"
+      ],
+      "channels": [],
+      "video_formats": [
+        "UHD",
+        "HDR",
+        "Dolby Vision"
+      ],
+      "audio_formats": [
+        "Dolby Atmos",
+        "5.1ch"
+      ],
+      "accessibility": [
+        "字幕",
+        "音声ガイド"
+      ],
+      "primary_asin": "B07FTR5B3X",
+      "amazon_url": "https://www.amazon.co.jp/gp/video/detail/B07FTR5B3X/",
+      "last_checked": "2026-12-08",
+      "editions": [
+        {
+          "asin": "B07FTR5B3X",
+          "label": "シーズン1",
+          "viewing_tier": "prime",
+          "access_methods": [
+            "prime"
+          ],
+          "channel": "",
+          "video_formats": [
+            "UHD",
+            "HDR",
+            "Dolby Vision"
+          ],
+          "audio_formats": [
+            "Dolby Atmos",
+            "5.1ch"
+          ],
+          "accessibility": [
+            "字幕",
+            "音声ガイド"
+          ],
+          "amazon_url": "https://www.amazon.co.jp/gp/video/detail/B07FTR5B3X/",
+          "last_checked": "2026-12-08"
+        },
+        {
+          "asin": "B07Y9N1N2J",
+          "label": "シーズン2",
+          "viewing_tier": "prime",
+          "access_methods": [
+            "prime"
+          ],
+          "channel": "",
+          "video_formats": [
+            "UHD",
+            "HDR",
+            "Dolby Vision"
+          ],
+          "audio_formats": [
+            "Dolby Atmos",
+            "5.1ch"
+          ],
+          "accessibility": [
+            "字幕",
+            "音声ガイド"
+          ],
+          "amazon_url": "https://www.amazon.co.jp/gp/video/detail/B07Y9N1N2J/",
+          "last_checked": "2026-12-08"
+        },
+        {
+          "asin": "B0B6R1Q4C8",
+          "label": "シーズン3",
+          "viewing_tier": "prime",
+          "access_methods": [
+            "prime"
+          ],
+          "channel": "",
+          "video_formats": [
+            "UHD",
+            "HDR",
+            "Dolby Vision"
+          ],
+          "audio_formats": [
+            "Dolby Atmos",
+            "5.1ch"
+          ],
+          "accessibility": [
+            "字幕",
+            "音声ガイド"
+          ],
+          "amazon_url": "https://www.amazon.co.jp/gp/video/detail/B0B6R1Q4C8/",
+          "last_checked": "2026-12-08"
+        },
+        {
+          "asin": "B0B8T4L9P2",
+          "label": "シーズン4",
+          "viewing_tier": "prime",
+          "access_methods": [
+            "prime"
+          ],
+          "channel": "",
+          "video_formats": [
+            "UHD",
+            "HDR",
+            "Dolby Vision"
+          ],
+          "audio_formats": [
+            "Dolby Atmos",
+            "5.1ch"
+          ],
+          "accessibility": [
+            "字幕",
+            "音声ガイド"
+          ],
+          "amazon_url": "https://www.amazon.co.jp/gp/video/detail/B0B8T4L9P2/",
+          "last_checked": "2026-12-08"
+        }
+      ]
+    },
+    {
+      "id": "prime-fallout",
+      "tmdb_id": 106379,
+      "media_type": "series",
+      "title_ja": "フォールアウト",
+      "title_en": "Fallout",
+      "release_year": 2024,
+      "genres": [
+        "サイエンスフィクション",
+        "アクション",
+        "ドラマ"
+      ],
+      "vote_average": 8.3,
+      "overview": "核戦争から200年後の荒廃したロサンゼルスを舞台に、地下シェルター育ちの主人公ルーシーが地上世界の過酷な現実に挑む人気ゲーム実写化シリーズ。",
+      "backdrop_url": "",
+      "viewing_tier": "prime",
+      "access_methods": [
+        "prime"
+      ],
+      "channels": [],
+      "video_formats": [
+        "UHD",
+        "HDR",
+        "Dolby Vision"
+      ],
+      "audio_formats": [
+        "Dolby Atmos",
+        "5.1ch"
+      ],
+      "accessibility": [
+        "字幕",
+        "音声ガイド"
+      ],
+      "primary_asin": "B0CN4K7Q9M",
+      "amazon_url": "https://www.amazon.co.jp/gp/video/detail/B0CN4K7Q9M/",
+      "last_checked": "2026-12-08",
+      "editions": [
+        {
+          "asin": "B0CN4K7Q9M",
+          "label": "シーズン1",
+          "viewing_tier": "prime",
+          "access_methods": [
+            "prime"
+          ],
+          "channel": "",
+          "video_formats": [
+            "UHD",
+            "HDR",
+            "Dolby Vision"
+          ],
+          "audio_formats": [
+            "Dolby Atmos",
+            "5.1ch"
+          ],
+          "accessibility": [
+            "字幕",
+            "音声ガイド"
+          ],
+          "amazon_url": "https://www.amazon.co.jp/gp/video/detail/B0CN4K7Q9M/",
+          "last_checked": "2026-12-08"
+        }
+      ]
+    },
+    {
+      "id": "prime-wheel-of-time",
+      "tmdb_id": 71914,
+      "media_type": "series",
+      "title_ja": "ホイール・オブ・タイム",
+      "title_en": "The Wheel of Time",
+      "release_year": 2021,
+      "genres": [
+        "ファンタジー",
+        "アドベンチャー",
+        "ドラマ"
+      ],
+      "vote_average": 7.7,
+      "overview": "強大な力を持つ女性だけの組織アエズ・セダイの一員モイレインが、世界を救うか滅ぼす存在「竜王の再来」を探す壮大なハイファンタジー。",
+      "backdrop_url": "",
+      "viewing_tier": "prime",
+      "access_methods": [
+        "prime"
+      ],
+      "channels": [],
+      "video_formats": [
+        "UHD",
+        "HDR",
+        "Dolby Vision"
+      ],
+      "audio_formats": [
+        "Dolby Atmos",
+        "5.1ch"
+      ],
+      "accessibility": [
+        "字幕",
+        "音声ガイド"
+      ],
+      "primary_asin": "B09F5M9K1B",
+      "amazon_url": "https://www.amazon.co.jp/gp/video/detail/B09F5M9K1B/",
+      "last_checked": "2026-12-08",
+      "editions": [
+        {
+          "asin": "B09F5M9K1B",
+          "label": "シーズン1",
+          "viewing_tier": "prime",
+          "access_methods": [
+            "prime"
+          ],
+          "channel": "",
+          "video_formats": [
+            "UHD",
+            "HDR"
+          ],
+          "audio_formats": [
+            "Dolby Atmos",
+            "5.1ch"
+          ],
+          "accessibility": [
+            "字幕",
+            "音声ガイド"
+          ],
+          "amazon_url": "https://www.amazon.co.jp/gp/video/detail/B09F5M9K1B/",
+          "last_checked": "2026-12-08"
+        },
+        {
+          "asin": "B0C9R3W6P4",
+          "label": "シーズン2",
+          "viewing_tier": "prime",
+          "access_methods": [
+            "prime"
+          ],
+          "channel": "",
+          "video_formats": [
+            "UHD",
+            "HDR",
+            "Dolby Vision"
+          ],
+          "audio_formats": [
+            "Dolby Atmos",
+            "5.1ch"
+          ],
+          "accessibility": [
+            "字幕",
+            "音声ガイド"
+          ],
+          "amazon_url": "https://www.amazon.co.jp/gp/video/detail/B0C9R3W6P4/",
+          "last_checked": "2026-12-08"
+        }
+      ]
+    },
+    {
+      "id": "prime-reacher",
+      "tmdb_id": 108978,
+      "media_type": "series",
+      "title_ja": "リーチャー 〜正義のアウトロー〜",
+      "title_en": "Reacher",
+      "release_year": 2022,
+      "genres": [
+        "アクション",
+        "犯罪",
+        "ドラマ"
+      ],
+      "vote_average": 8.1,
+      "overview": "元米陸軍憲兵隊の凄腕捜査官ジャック・リーチャーが全米各地を放浪しながら巨大な陰謀に挑むハードボイルド・アクションシリーズ。シーズン2以降はDolby Atmos・Dolby Visionに対応。",
+      "backdrop_url": "",
+      "viewing_tier": "prime",
+      "access_methods": [
+        "prime"
+      ],
+      "channels": [],
+      "video_formats": [
+        "UHD",
+        "HDR",
+        "Dolby Vision"
+      ],
+      "audio_formats": [
+        "Dolby Atmos",
+        "5.1ch"
+      ],
+      "accessibility": [
+        "字幕",
+        "音声ガイド"
+      ],
+      "primary_asin": "B09ML12437",
+      "amazon_url": "https://www.amazon.co.jp/gp/video/detail/B09ML12437/",
+      "last_checked": "2026-12-08",
+      "editions": [
+        {
+          "asin": "B09ML12437",
+          "label": "シーズン1",
+          "viewing_tier": "prime",
+          "access_methods": [
+            "prime"
+          ],
+          "channel": "",
+          "video_formats": [
+            "UHD",
+            "HDR"
+          ],
+          "audio_formats": [
+            "5.1ch"
+          ],
+          "accessibility": [
+            "字幕",
+            "音声ガイド"
+          ],
+          "amazon_url": "https://www.amazon.co.jp/gp/video/detail/B09ML12437/",
+          "last_checked": "2026-12-08"
+        },
+        {
+          "asin": "B0CL428K5H",
+          "label": "シーズン2",
+          "viewing_tier": "prime",
+          "access_methods": [
+            "prime"
+          ],
+          "channel": "",
+          "video_formats": [
+            "UHD",
+            "HDR",
+            "Dolby Vision"
+          ],
+          "audio_formats": [
+            "Dolby Atmos",
+            "5.1ch"
+          ],
+          "accessibility": [
+            "字幕",
+            "音声ガイド"
+          ],
+          "amazon_url": "https://www.amazon.co.jp/gp/video/detail/B0CL428K5H/",
+          "last_checked": "2026-12-08"
+        },
+        {
+          "asin": "B0DK5G8P3V",
+          "label": "シーズン3",
+          "viewing_tier": "prime",
+          "access_methods": [
+            "prime"
+          ],
+          "channel": "",
+          "video_formats": [
+            "UHD",
+            "HDR",
+            "Dolby Vision"
+          ],
+          "audio_formats": [
+            "Dolby Atmos",
+            "5.1ch"
+          ],
+          "accessibility": [
+            "字幕",
+            "音声ガイド"
+          ],
+          "amazon_url": "https://www.amazon.co.jp/gp/video/detail/B0DK5G8P3V/",
+          "last_checked": "2026-12-08"
+        }
+      ]
+    },
+    {
+      "id": "prime-red-one",
+      "tmdb_id": 845781,
+      "media_type": "movie",
+      "title_ja": "レッド・ワン",
+      "title_en": "Red One",
+      "release_year": 2024,
+      "genres": [
+        "アクション",
+        "ファンタジー",
+        "コメディ"
+      ],
+      "vote_average": 7.1,
+      "overview": "クリスマスイブ前夜に誘拐されたサンタクロースを救うため、北極の警備隊長と世界一の追跡者が組むアクション・アドベンチャー。",
+      "backdrop_url": "",
+      "viewing_tier": "prime",
+      "access_methods": [
+        "prime"
+      ],
+      "channels": [],
+      "video_formats": [
+        "UHD",
+        "HDR",
+        "Dolby Vision"
+      ],
+      "audio_formats": [
+        "Dolby Atmos",
+        "5.1ch"
+      ],
+      "accessibility": [
+        "字幕",
+        "音声ガイド"
+      ],
+      "primary_asin": "B0DL2V9T6M",
+      "amazon_url": "https://www.amazon.co.jp/gp/video/detail/B0DL2V9T6M/",
+      "last_checked": "2026-12-08",
+      "editions": [
+        {
+          "asin": "B0DL2V9T6M",
+          "label": "本編",
+          "viewing_tier": "prime",
+          "access_methods": [
+            "prime"
+          ],
+          "channel": "",
+          "video_formats": [
+            "UHD",
+            "HDR",
+            "Dolby Vision"
+          ],
+          "audio_formats": [
+            "Dolby Atmos",
+            "5.1ch"
+          ],
+          "accessibility": [
+            "字幕",
+            "音声ガイド"
+          ],
+          "amazon_url": "https://www.amazon.co.jp/gp/video/detail/B0DL2V9T6M/",
+          "last_checked": "2026-12-08"
+        }
+      ]
+    },
+    {
+      "id": "prime-road-house",
+      "tmdb_id": 359410,
+      "media_type": "movie",
+      "title_ja": "ロードハウス／孤独の街",
+      "title_en": "Road House",
+      "release_year": 2024,
+      "genres": [
+        "アクション",
+        "スリラー"
+      ],
+      "vote_average": 7.0,
+      "overview": "元UFCファイターのダルトンがフロリダキーズの荒れたロードハウスの用心棒となり、街を支配する犯罪シンジケートと対峙するアクション映画。",
+      "backdrop_url": "",
+      "viewing_tier": "prime",
+      "access_methods": [
+        "prime"
+      ],
+      "channels": [],
+      "video_formats": [
+        "UHD",
+        "HDR",
+        "Dolby Vision"
+      ],
+      "audio_formats": [
+        "Dolby Atmos",
+        "5.1ch"
+      ],
+      "accessibility": [
+        "字幕",
+        "音声ガイド"
+      ],
+      "primary_asin": "B0CVL8R2N4",
+      "amazon_url": "https://www.amazon.co.jp/gp/video/detail/B0CVL8R2N4/",
+      "last_checked": "2026-12-08",
+      "editions": [
+        {
+          "asin": "B0CVL8R2N4",
+          "label": "本編",
+          "viewing_tier": "prime",
+          "access_methods": [
+            "prime"
+          ],
+          "channel": "",
+          "video_formats": [
+            "UHD",
+            "HDR",
+            "Dolby Vision"
+          ],
+          "audio_formats": [
+            "Dolby Atmos",
+            "5.1ch"
+          ],
+          "accessibility": [
+            "字幕",
+            "音声ガイド"
+          ],
+          "amazon_url": "https://www.amazon.co.jp/gp/video/detail/B0CVL8R2N4/",
+          "last_checked": "2026-12-08"
+        }
+      ]
+    },
+    {
+      "id": "prime-rings-of-power",
+      "tmdb_id": 84773,
+      "media_type": "series",
+      "title_ja": "ロード・オブ・ザ・リング：力の指輪",
+      "title_en": "The Lord of the Rings: The Rings of Power",
+      "release_year": 2022,
+      "genres": [
+        "ファンタジー",
+        "アドベンチャー",
+        "ドラマ"
+      ],
+      "vote_average": 7.3,
+      "overview": "中つ国の第二紀を舞台に、力の指輪の鍛造とサウロンの台頭を壮大なスケールで描くファンタジー大作。重厚なオーケストラと空間音響が際立つリファレンス級作品。",
+      "backdrop_url": "",
+      "viewing_tier": "prime",
+      "access_methods": [
+        "prime"
+      ],
+      "channels": [],
+      "video_formats": [
+        "UHD",
+        "HDR",
+        "Dolby Vision"
+      ],
+      "audio_formats": [
+        "Dolby Atmos",
+        "5.1ch"
+      ],
+      "accessibility": [
+        "字幕",
+        "音声ガイド"
+      ],
+      "primary_asin": "B09QH87L4S",
+      "amazon_url": "https://www.amazon.co.jp/gp/video/detail/B09QH87L4S/",
+      "last_checked": "2026-12-08",
+      "editions": [
+        {
+          "asin": "B09QH87L4S",
+          "label": "シーズン1",
+          "viewing_tier": "prime",
+          "access_methods": [
+            "prime"
+          ],
+          "channel": "",
+          "video_formats": [
+            "UHD",
+            "HDR",
+            "Dolby Vision"
+          ],
+          "audio_formats": [
+            "Dolby Atmos",
+            "5.1ch"
+          ],
+          "accessibility": [
+            "字幕",
+            "音声ガイド"
+          ],
+          "amazon_url": "https://www.amazon.co.jp/gp/video/detail/B09QH87L4S/",
+          "last_checked": "2026-12-08"
+        },
+        {
+          "asin": "B0D44H2V6K",
+          "label": "シーズン2",
+          "viewing_tier": "prime",
+          "access_methods": [
+            "prime"
+          ],
+          "channel": "",
+          "video_formats": [
+            "UHD",
+            "HDR",
+            "Dolby Vision"
+          ],
+          "audio_formats": [
+            "Dolby Atmos",
+            "5.1ch"
+          ],
+          "accessibility": [
+            "字幕",
+            "音声ガイド"
+          ],
+          "amazon_url": "https://www.amazon.co.jp/gp/video/detail/B0D44H2V6K/",
+          "last_checked": "2026-12-08"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Amazon Prime Video 日本版 Dolby Atmos・Dolby Vision・UHD対応作品一覧</title>
+  <meta
+    name="description"
+    content="日本のAmazon Prime Video配信作品から、Dolby Atmos・5.1ch・Dolby Vision・HDR・UHD（4K）対応作品を横断検索できる音質・画質カタログ。シーズンごとの仕様差やPrime見放題・レンタル区分も確認できます。"
+  />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Amazon Prime Video 日本版 Dolby Atmos・UHD対応作品一覧" />
+  <meta
+    property="og:description"
+    content="Dolby Atmos / 5.1ch / Dolby Vision / UHD / Prime見放題で瞬時に絞り込める日本向けPrime Video仕様データベース。"
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="./css/style.css" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "Amazon Prime VideoでDolby Atmos作品を再生するのに追加料金は必要ですか？",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Amazon Prime Videoの広告導入以降、Dolby AtmosおよびDolby Vision出力には通常のプライム会員料金に加えて「広告なし」オプションの加入が必要となる場合があります。"
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "パソコンのブラウザでDolby Atmosや4K UHDは再生できますか？",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "PCブラウザ再生はHD・ステレオに制限されるため、Fire TV Stick 4K MaxやApple TV 4K、対応スマートTVアプリとHDMI eARC対応サウンドバー／AVアンプの利用が推奨されます。"
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "同じシリーズなのにシーズンによってDolby Atmos非対応なのはなぜですか？",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Prime Videoではシーズンごとに商品ID（ASIN）が分かれており、新しいシーズンからDolby AtmosやDolby Visionに対応するケースが多いためです。当サイトの詳細画面からシーズン別仕様を確認できます。"
+        }
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="./index.html">
+        <span class="brand-mark" aria-hidden="true">AV</span>
+        <span>Prime Video 音質・画質カタログ</span>
+      </a>
+      <nav class="site-nav" aria-label="メインナビゲーション">
+        <a href="./index.html" aria-current="page">作品一覧</a>
+        <a href="./guide.html">視聴ガイド</a>
+        <a href="./devices.html">おすすめ機器</a>
+        <a href="./about.html">このサイトについて</a>
+        <a href="./privacy.html">プライバシー</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero" aria-labelledby="page-title">
+      <p class="pr-disclosure">※ 当ページのAmazon視聴リンク・おすすめ枠にはアフィリエイト広告（PR）が含まれる場合があります。</p>
+      <h1 id="page-title">Amazon Prime Video（日本版）Dolby Atmos・画質仕様カタログ</h1>
+      <p class="hero-lead">
+        Prime Video内で直接検索しづらい <strong>Dolby Atmos</strong>・<strong>Dolby Vision</strong>・<strong>UHD (4K)</strong>・<strong>5.1ch</strong> 対応作品を、視聴区分（見放題／レンタル／購入／追加チャンネル）やジャンル・公開年で素早く絞り込めます。シリーズ作品は「詳細」からシーズン別の仕様差も確認できます。
+      </p>
+      <div class="hero-meta">
+        <span id="catalog-updated-at">データ更新日: 読み込み中...</span>
+        <span>対象リージョン: 日本（amazon.co.jp）</span>
+        <span><a href="./guide.html">Dolby Atmos再生に必要なプラン・機器を確認 →</a></span>
+      </div>
+    </section>
+
+    <!-- Clickable Summary Stats -->
+    <section aria-label="作品集計">
+      <div id="stats-grid" class="stats-grid"></div>
+    </section>
+
+    <!-- Optional Top Ad Slot (hidden until enabled in js/config.js) -->
+    <div id="ad-slot-top" class="ad-slot" hidden>広告表示枠（Top）</div>
+
+    <!-- Filter Panel -->
+    <section class="filter-panel" aria-label="検索・絞り込み条件">
+      <div class="search-row">
+        <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <circle cx="11" cy="11" r="8"></circle>
+          <path d="m21 21-4.3-4.3"></path>
+        </svg>
+        <label for="search-input" class="sr-only">キーワード検索</label>
+        <input
+          id="search-input"
+          class="search-input"
+          type="search"
+          placeholder="作品名・英語タイトル・ジャンル・チャンネル名・ASINで検索"
+          autocomplete="off"
+        />
+      </div>
+
+      <div class="select-grid">
+        <div class="field-group">
+          <label for="filter-media">映画・シリーズ</label>
+          <select id="filter-media" class="select-control">
+            <option value="all">すべて</option>
+            <option value="movie">映画</option>
+            <option value="series">シリーズ</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label for="filter-genre">ジャンル</label>
+          <select id="filter-genre" class="select-control">
+            <option value="all">すべてのジャンル</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label for="filter-year">公開年</label>
+          <select id="filter-year" class="select-control">
+            <option value="all">すべての公開年</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label for="filter-sort">並び替え</label>
+          <select id="filter-sort" class="select-control">
+            <option value="title">タイトル順（昇順）</option>
+            <option value="year_desc">公開年（新しい順）</option>
+            <option value="year_asc">公開年（古い順）</option>
+            <option value="rating_desc">評価スコア（高い順）</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="pill-groups">
+        <div class="pill-row">
+          <span class="pill-row-label">基本視聴区分</span>
+          <div class="pill-list">
+            <button type="button" class="pill-btn" data-tier="all" aria-pressed="true">すべて</button>
+            <button type="button" class="pill-btn" data-tier="prime" aria-pressed="false">Prime見放題</button>
+            <button type="button" class="pill-btn" data-tier="paid" aria-pressed="false">有料のみ</button>
+            <button type="button" class="pill-btn" data-tier="partial" aria-pressed="false">一部無料</button>
+            <button type="button" class="pill-btn" data-tier="unknown" aria-pressed="false">区分未判定</button>
+          </div>
+        </div>
+
+        <div class="pill-row">
+          <span class="pill-row-label">視聴方法</span>
+          <div class="pill-list">
+            <button type="button" class="pill-btn" data-method="rent" aria-pressed="false">レンタル</button>
+            <button type="button" class="pill-btn" data-method="buy" aria-pressed="false">購入</button>
+            <button type="button" class="pill-btn" data-method="channel" aria-pressed="false">追加チャンネル</button>
+          </div>
+        </div>
+
+        <div class="pill-row">
+          <span class="pill-row-label">画質</span>
+          <div class="pill-list">
+            <button type="button" class="pill-btn" data-video="UHD" aria-pressed="false">UHD</button>
+            <button type="button" class="pill-btn" data-video="HDR" aria-pressed="false">HDR</button>
+            <button type="button" class="pill-btn" data-video="Dolby Vision" aria-pressed="false">Dolby Vision</button>
+          </div>
+        </div>
+
+        <div class="pill-row">
+          <span class="pill-row-label">音響</span>
+          <div class="pill-list">
+            <button type="button" class="pill-btn pill-btn--atmos" data-audio="Dolby Atmos" aria-pressed="false">Dolby Atmos</button>
+            <button type="button" class="pill-btn" data-audio="5.1ch" aria-pressed="false">5.1ch</button>
+          </div>
+        </div>
+
+        <div class="pill-row">
+          <span class="pill-row-label">字幕・補助</span>
+          <div class="pill-list">
+            <button type="button" class="pill-btn" data-access="字幕" aria-pressed="false">字幕</button>
+            <button type="button" class="pill-btn" data-access="音声ガイド" aria-pressed="false">音声ガイド</button>
+          </div>
+        </div>
+
+        <div class="pill-row">
+          <span class="pill-row-label">操作</span>
+          <div class="pill-list">
+            <button type="button" id="btn-watchlist-only" class="pill-btn" aria-pressed="false">★ マイリスト（0）</button>
+            <button type="button" id="btn-clear-filters" class="pill-btn pill-btn--ghost">条件をクリア</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Results Bar -->
+    <div class="results-bar">
+      <div id="results-count" class="results-count">読み込み中...</div>
+      <div class="results-hint">※ ★ボタンはブラウザ内（ローカル）に見たい作品を保存します</div>
+    </div>
+
+    <!-- Catalog Table -->
+    <section class="catalog-wrap" aria-label="作品一覧テーブル">
+      <table class="catalog-table">
+        <thead>
+          <tr>
+            <th class="col-thumb">ビジュアル</th>
+            <th class="col-info">作品情報</th>
+            <th class="col-tier">視聴条件</th>
+            <th class="col-video">画質</th>
+            <th class="col-audio">音響・字幕</th>
+            <th class="col-actions">視聴・詳細</th>
+          </tr>
+        </thead>
+        <tbody id="catalog-tbody"></tbody>
+      </table>
+      <div id="empty-state" class="empty-state" hidden>
+        <p>条件に一致する作品が見つかりませんでした。検索語や絞り込み条件を緩めてお試しください。</p>
+      </div>
+    </section>
+
+    <div id="load-more-wrap" class="load-more-wrap" hidden>
+      <button type="button" id="btn-load-more" class="btn btn--load-more">もっと見る</button>
+    </div>
+
+    <!-- Optional Bottom Ad Slot -->
+    <div id="ad-slot-bottom" class="ad-slot" hidden>広告表示枠（Bottom）</div>
+
+    <!-- Editorial Notes -->
+    <section class="editorial-section" aria-label="仕様確認と視聴のポイント">
+      <article class="info-card">
+        <h2>Dolby Atmos / Dolby Vision 再生の注意点</h2>
+        <ul>
+          <li>Amazon Prime Videoでは、通常プラン（広告あり）ではなく<strong>広告なしオプション</strong>への加入が必要な場合があります。</li>
+          <li>PCブラウザや一部端末ではHD・ステレオ再生に制限されるため、<strong>Fire TV Stick 4K Max / Apple TV 4K / 対応スマートTV</strong>とDolby Atmos対応サウンドバー・AVアンプの組み合わせが推奨されます。</li>
+          <li>吹替版とオリジナル音声（英語等）でDolby Atmos対応有無が異なる作品があるため、再生時の音声トラック選択もご確認ください。</li>
+        </ul>
+      </article>
+      <article class="info-card">
+        <h2>シーズン・商品IDごとの仕様差について</h2>
+        <p>
+          Prime Videoでは同じシリーズ作品でも、シーズンごとに登録ASINが分かれており対応フォーマットが異なるケースがあります（例：シーズン1は5.1ch、シーズン2以降はDolby Atmos・Dolby Vision対応など）。
+        </p>
+        <p>
+          各作品の「詳細」ボタンから、商品ID（ASIN）・シーズン別の確認情報をチェックできます。配信状況や仕様は予告なく変更されるため、視聴前にAmazon作品ページの表示もあわせてご確認ください。
+        </p>
+        <p style="margin-top:12px;">
+          <a href="./devices.html">Dolby Atmos対応おすすめ再生機器（Fire TV Stick 4K Max / サウンドバー等）を見る →</a>
+        </p>
+      </article>
+    </section>
+
+    <!-- FAQ Section (matches FAQPage JSON-LD) -->
+    <section class="faq-section" aria-label="よくある質問">
+      <div class="section-header-row">
+        <h2>よくある質問（FAQ）</h2>
+      </div>
+      <div class="faq-list">
+        <details class="faq-item">
+          <summary>Amazon Prime VideoでDolby Atmos作品を再生するのに追加料金は必要ですか？</summary>
+          <p>Prime Videoの広告導入以降、通常プラン（広告あり）では5.1ch・HDR10までの制限となる場合があり、Dolby Atmos・Dolby Vision再生には「広告なし」オプションの加入が推奨されます。</p>
+        </details>
+        <details class="faq-item">
+          <summary>パソコンのブラウザでDolby Atmosや4K UHDは再生できますか？</summary>
+          <p>PCブラウザ再生はHD・ステレオに制限されます。Fire TV Stick 4K MaxやApple TV 4K、対応スマートTVアプリとHDMI eARC対応サウンドバー／AVアンプの組み合わせでご利用ください（<a href="./devices.html">おすすめ機器ガイド</a>）。</p>
+        </details>
+        <details class="faq-item">
+          <summary>同じシリーズなのにシーズンによってDolby Atmos非対応なのはなぜですか？</summary>
+          <p>Prime Videoではシーズンごとに商品ID（ASIN）が分かれており、新しいシーズンからDolby AtmosやDolby Visionに対応するケースが多いためです。当サイトの「詳細」からシーズン別の確認情報を比較できます。</p>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <!-- Detail Modal -->
+  <div id="detail-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-heading" hidden>
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h2 id="modal-heading">作品詳細</h2>
+        <button type="button" id="modal-close" class="modal-close" aria-label="閉じる">×</button>
+      </div>
+      <div id="modal-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-links">
+        <a href="./index.html">作品一覧</a>
+        <a href="./guide.html">Dolby Atmos視聴ガイド</a>
+        <a href="./devices.html">おすすめ視聴機器</a>
+        <a href="./about.html">このサイトについて</a>
+        <a href="./privacy.html">プライバシーポリシー・免責事項</a>
+      </div>
+      <p style="margin:0;">
+        当サイトはAmazon.co.jpを宣伝しリンクすることによってサイトが紹介料を獲得できる手段を提供することを目的に設定されたアフィリエイトプログラムである、Amazonアソシエイト・プログラムの参加者となる場合があります。
+      </p>
+      <p id="tmdb-notice" class="tmdb-notice" style="margin:0;" hidden>
+        This product uses the TMDB API but is not endorsed or certified by TMDB.
+      </p>
+      <p style="margin:0;">※ 掲載している画質・音響バッジおよび配信区分は確認時点の情報であり、実際の配信仕様と異なる場合があります。</p>
+    </div>
+  </footer>
+
+  <script src="./js/config.js"></script>
+  <script src="./js/site-common.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>
