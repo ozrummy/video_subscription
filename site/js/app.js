@@ -1,15 +1,21 @@
-/* Prime Video Japan Audio/Video Spec Catalog — Interactive Client App */
+/* Prime Video Japan Audio/Video Spec Catalog — Interactive Client App
+ * Features:
+ *   - Platform × Plan × Device capability matrix (auto grays out unsupported Dolby/4K options)
+ *   - High-speed pre-indexed & debounced filtering for 5,000–15,000+ streaming titles
+ *   - Per-season/ASIN detail modal, localStorage watchlist, affiliate URL tagging
+ */
 (function () {
   "use strict";
 
   const CONFIG = window.SITE_CONFIG || {
     amazonAssociateTag: "",
     pageSize: 40,
-    showTmdbAttribution: true,
+    showTmdbAttribution: false,
     adsense: { enabled: false },
     prCards: [],
   };
 
+  const CAPS = window.AV_CAPABILITIES || { platforms: {} };
   const WATCHLIST_KEY = "prime_atmos_watchlist_v1";
 
   const TIER_LABELS = {
@@ -26,7 +32,6 @@
     channel: "追加チャンネル",
   };
 
-  // Curated genre color pairs for typographic slate art (when no backdrop image URL is set)
   const SLATE_PALETTES = {
     アクション: ["#1c2d42", "#0d1724"],
     サイエンスフィクション: ["#142c3c", "#0a1622"],
@@ -41,6 +46,9 @@
   const state = {
     catalog: null,
     titles: [],
+    platform: "prime_video",
+    device: "all",
+    plan: "ad_free",
     query: "",
     mediaType: "all",
     genre: "all",
@@ -59,6 +67,10 @@
   const els = {
     updatedAt: document.getElementById("catalog-updated-at"),
     statsGrid: document.getElementById("stats-grid"),
+    platformPills: document.getElementById("platform-pills"),
+    deviceSelect: document.getElementById("filter-device"),
+    planSelect: document.getElementById("filter-plan"),
+    envNotice: document.getElementById("env-notice"),
     searchInput: document.getElementById("search-input"),
     mediaSelect: document.getElementById("filter-media"),
     genreSelect: document.getElementById("filter-genre"),
@@ -74,9 +86,6 @@
     modalBackdrop: document.getElementById("detail-modal"),
     modalBody: document.getElementById("modal-body"),
     modalClose: document.getElementById("modal-close"),
-    tmdbNotice: document.getElementById("tmdb-notice"),
-    topAdSlot: document.getElementById("ad-slot-top"),
-    bottomAdSlot: document.getElementById("ad-slot-bottom"),
   };
 
   function loadWatchlist() {
@@ -93,7 +102,7 @@
     try {
       localStorage.setItem(WATCHLIST_KEY, JSON.stringify([...state.watchlist]));
     } catch {
-      // Ignore storage quota errors in private browsing
+      // Ignore storage quota errors
     }
   }
 
@@ -112,11 +121,164 @@
     if (!tag) return rawUrl;
     try {
       const u = new URL(rawUrl);
-      u.searchParams.set("tag", tag);
+      if (u.hostname.endsWith("amazon.co.jp") || u.hostname.endsWith("amazon.com")) {
+        u.searchParams.set("tag", tag);
+      }
       return u.toString();
     } catch {
       return rawUrl;
     }
+  }
+
+  function getActiveEnvironment() {
+    const platform = (CAPS.platforms && CAPS.platforms[state.platform]) || null;
+    if (!platform) {
+      return {
+        platform: null,
+        device: null,
+        plan: null,
+        allowedVideo: new Set(["UHD", "HDR", "Dolby Vision"]),
+        allowedAudio: new Set(["Dolby Atmos", "5.1ch"]),
+        isRestricted: false,
+      };
+    }
+
+    const device = (platform.devices && platform.devices[state.device]) || platform.devices.all;
+    const plan = (platform.plans && platform.plans[state.plan]) || platform.plans.ad_free;
+
+    const devVideo = new Set(device ? device.video : []);
+    const planVideo = new Set(plan ? plan.video : []);
+    const allowedVideo = new Set([...devVideo].filter((v) => planVideo.has(v)));
+
+    const devAudio = new Set(device ? device.audio : []);
+    const planAudio = new Set(plan ? plan.audio : []);
+    const allowedAudio = new Set([...devAudio].filter((a) => planAudio.has(a)));
+
+    const isRestricted =
+      allowedVideo.size < 3 || allowedAudio.size < 2 || state.device !== "all" || state.plan !== "ad_free";
+
+    return { platform, device, plan, allowedVideo, allowedAudio, isRestricted };
+  }
+
+  function initEnvironmentControls() {
+    const platforms = Object.values(CAPS.platforms || {});
+    if (els.platformPills) {
+      els.platformPills.innerHTML = platforms
+        .map((p) => {
+          const disabledAttr = p.available ? "" : "disabled";
+          const pressed = p.id === state.platform ? "true" : "false";
+          return `<button type="button" class="pill-btn" data-platform="${escapeHtml(p.id)}" aria-pressed="${pressed}" ${disabledAttr}>${escapeHtml(p.name)}</button>`;
+        })
+        .join("");
+    }
+
+    const activePlatform = CAPS.platforms && CAPS.platforms[state.platform];
+    if (!activePlatform) return;
+
+    if (els.deviceSelect) {
+      const devices = Object.values(activePlatform.devices || {});
+      els.deviceSelect.innerHTML = devices
+        .map((d) => `<option value="${escapeHtml(d.id)}">${escapeHtml(d.label)}</option>`)
+        .join("");
+      els.deviceSelect.value = state.device;
+    }
+
+    if (els.planSelect) {
+      const plans = Object.values(activePlatform.plans || {});
+      els.planSelect.innerHTML = plans
+        .map((pl) => `<option value="${escapeHtml(pl.id)}">${escapeHtml(pl.label)}</option>`)
+        .join("");
+      els.planSelect.value = state.plan;
+    }
+  }
+
+  function enforceEnvironmentCapabilities() {
+    const env = getActiveEnvironment();
+    const removed = [];
+
+    for (const v of [...state.videoFormats]) {
+      if (!env.allowedVideo.has(v)) {
+        state.videoFormats.delete(v);
+        removed.push(v);
+      }
+    }
+    for (const a of [...state.audioFormats]) {
+      if (!env.allowedAudio.has(a)) {
+        state.audioFormats.delete(a);
+        removed.push(a);
+      }
+    }
+
+    // Update video & audio pill disabled states
+    document.querySelectorAll("[data-video]").forEach((btn) => {
+      const fmt = btn.getAttribute("data-video");
+      const supported = env.allowedVideo.has(fmt);
+      btn.disabled = !supported;
+      btn.classList.toggle("is-disabled", !supported);
+      btn.title = supported
+        ? `${fmt}対応作品で絞り込み`
+        : `選択中の環境（${env.device?.label || ""} / ${env.plan?.label || ""}）では ${fmt} は非対応です`;
+      btn.innerHTML = supported
+        ? escapeHtml(fmt)
+        : `${escapeHtml(fmt)}<span class="pill-btn-tag">非対応</span>`;
+    });
+
+    document.querySelectorAll("[data-audio]").forEach((btn) => {
+      const fmt = btn.getAttribute("data-audio");
+      const supported = env.allowedAudio.has(fmt);
+      btn.disabled = !supported;
+      btn.classList.toggle("is-disabled", !supported);
+      btn.title = supported
+        ? `${fmt}対応作品で絞り込み`
+        : `選択中の環境（${env.device?.label || ""} / ${env.plan?.label || ""}）では ${fmt} は非対応です`;
+      btn.innerHTML = supported
+        ? escapeHtml(fmt)
+        : `${escapeHtml(fmt)}<span class="pill-btn-tag">非対応</span>`;
+    });
+
+    // Sync stat cards disabled states too
+    els.statsGrid.querySelectorAll(".stat-card").forEach((card) => {
+      const k = card.getAttribute("data-quick");
+      let supported = true;
+      if (k === "uhd") supported = env.allowedVideo.has("UHD");
+      else if (k === "dv") supported = env.allowedVideo.has("Dolby Vision");
+      else if (k === "atmos") supported = env.allowedAudio.has("Dolby Atmos");
+      else if (k === "51") supported = env.allowedAudio.has("5.1ch");
+      card.disabled = !supported;
+      card.title = supported ? "" : "選択中のデバイス／プランでは非対応です";
+    });
+
+    // Render environment notice banner
+    if (!els.envNotice) return;
+    if (!env.isRestricted) {
+      els.envNotice.hidden = true;
+      els.envNotice.innerHTML = "";
+      return;
+    }
+
+    const videoText = env.allowedVideo.size ? [...env.allowedVideo].join(" / ") : "HDまで";
+    const audioText = env.allowedAudio.size ? [...env.allowedAudio].join(" / ") : "ステレオまで";
+    const hasRestriction = env.allowedVideo.size < 3 || env.allowedAudio.size < 2;
+    const reasons = [];
+    if (env.device && state.device !== "all") reasons.push(env.device.summary);
+    if (env.plan && state.plan !== "ad_free") reasons.push(env.plan.note);
+    if (removed.length) {
+      reasons.push(`非対応のため選択中だった「${removed.join("・")}」を自動解除しました。`);
+    }
+
+    els.envNotice.hidden = false;
+    els.envNotice.classList.toggle("env-notice--limited", hasRestriction);
+    els.envNotice.innerHTML = `
+      <div class="env-notice-text">
+        <span class="env-notice-caps">再生上限: ${escapeHtml(videoText)} ・ ${escapeHtml(audioText)}</span>
+        <span>${escapeHtml(reasons.join(" "))}</span>
+      </div>
+      ${
+        env.device && env.device.needsUpgrade
+          ? `<a class="btn btn--secondary" href="./devices.html">4K・Dolby Atmos対応機器を見る →</a>`
+          : ""
+      }
+    `;
   }
 
   function renderThumbnail(item, extraClass = "") {
@@ -173,29 +335,36 @@
     return `<div class="badge-stack">${badges.join("")}</div>`;
   }
 
-  function renderVideoBadges(formats) {
+  function renderVideoBadges(formats, env) {
     if (!formats || formats.length === 0) return `<span class="dash-empty">—</span>`;
     return `<div class="badge-stack">${formats
       .map((f) => {
+        const supported = !env || env.allowedVideo.has(f);
         const cls = f === "Dolby Vision" ? "badge--dv" : "badge--neutral";
-        return `<span class="badge ${cls}">${escapeHtml(f)}</span>`;
+        const dimCls = supported ? "" : " badge--dimmed";
+        const titleAttr = supported ? "" : ` title="選択中の環境では ${escapeHtml(f)} は非対応"`;
+        return `<span class="badge ${cls}${dimCls}"${titleAttr}>${escapeHtml(f)}</span>`;
       })
       .join("")}</div>`;
   }
 
-  function renderAudioBadges(audioFormats, accessibility) {
-    const all = [...(audioFormats || []), ...(accessibility || [])];
-    if (all.length === 0) return `<span class="dash-empty">—</span>`;
-    return `<div class="badge-stack">${all
-      .map((a) => {
-        const cls = a === "Dolby Atmos" ? "badge--atmos" : "badge--neutral";
-        return `<span class="badge ${cls}">${escapeHtml(a)}</span>`;
-      })
-      .join("")}</div>`;
+  function renderAudioBadges(audioFormats, accessibility, env) {
+    const html = [];
+    (audioFormats || []).forEach((a) => {
+      const supported = !env || env.allowedAudio.has(a);
+      const cls = a === "Dolby Atmos" ? "badge--atmos" : "badge--neutral";
+      const dimCls = supported ? "" : " badge--dimmed";
+      const titleAttr = supported ? "" : ` title="選択中の環境では ${escapeHtml(a)} は非対応"`;
+      html.push(`<span class="badge ${cls}${dimCls}"${titleAttr}>${escapeHtml(a)}</span>`);
+    });
+    (accessibility || []).forEach((acc) => {
+      html.push(`<span class="badge badge--neutral">${escapeHtml(acc)}</span>`);
+    });
+    if (html.length === 0) return `<span class="dash-empty">—</span>`;
+    return `<div class="badge-stack">${html.join("")}</div>`;
   }
 
   function populateDynamicSelects(titles) {
-    // Genres with counts
     const genreCounts = new Map();
     const yearCounts = new Map();
     titles.forEach((t) => {
@@ -244,6 +413,8 @@
     const q = state.query.trim().toLowerCase();
 
     const filtered = state.titles.filter((t) => {
+      const itemPlatform = t.platform || "prime_video";
+      if (itemPlatform !== state.platform) return false;
       if (state.mediaType !== "all" && t.media_type !== state.mediaType) return false;
       if (state.genre !== "all" && !(t.genres || []).includes(state.genre)) return false;
       if (state.year !== "all" && String(t.release_year) !== state.year) return false;
@@ -263,18 +434,7 @@
         if (!(t.accessibility || []).includes(acc)) return false;
       }
 
-      if (q) {
-        const haystack = [
-          t.title_ja,
-          t.title_en,
-          ...(t.genres || []),
-          ...(t.channels || []),
-          t.primary_asin,
-        ]
-          .join(" ")
-          .toLowerCase();
-        if (!haystack.includes(q)) return false;
-      }
+      if (q && !t._search.includes(q)) return false;
       return true;
     });
 
@@ -295,6 +455,7 @@
   }
 
   function renderTable() {
+    const env = getActiveEnvironment();
     const filtered = getFilteredTitles();
     const total = state.titles.length;
     const shown = filtered.slice(0, state.visibleCount);
@@ -308,6 +469,7 @@
       els.tbody.innerHTML = "";
       els.emptyState.hidden = false;
       els.loadMoreWrap.hidden = true;
+      syncActiveQuickStat();
       return;
     }
 
@@ -343,8 +505,8 @@
             }
           </td>
           <td data-label="視聴条件">${renderTierBadges(item)}</td>
-          <td data-label="画質">${renderVideoBadges(item.video_formats)}</td>
-          <td data-label="音響・字幕">${renderAudioBadges(item.audio_formats, item.accessibility)}</td>
+          <td data-label="画質">${renderVideoBadges(item.video_formats, env)}</td>
+          <td data-label="音響・字幕">${renderAudioBadges(item.audio_formats, item.accessibility, env)}</td>
           <td>
             <div class="action-col">
               <div class="action-top-row">
@@ -357,7 +519,6 @@
         </tr>
       `);
 
-      // Optional inline PR banner row from config.js
       prCards
         .filter((card) => card.afterIndex === index + 1)
         .forEach((card) => {
@@ -408,7 +569,7 @@
       } else if (key === "51") {
         active = state.audioFormats.has("5.1ch");
       }
-      card.classList.toggle("is-active", active);
+      card.classList.toggle("is-active", active && !card.disabled);
     });
   }
 
@@ -436,6 +597,7 @@
     const item = state.titles.find((t) => t.id === titleId);
     if (!item) return;
 
+    const env = getActiveEnvironment();
     const mediaLabel = item.media_type === "series" ? "シリーズ" : "映画";
     const watchUrl = buildAmazonUrl(item.amazon_url);
     const isSaved = state.watchlist.has(item.id);
@@ -466,8 +628,8 @@
                       <td><strong>${escapeHtml(ed.label)}</strong><div style="font-size:0.72rem;color:var(--text-muted);">${escapeHtml(ed.asin)}</div></td>
                       <td><span class="badge ${tierInfo.cls}">${tierInfo.text}</span></td>
                       <td>${ed.channel ? escapeHtml(ed.channel) : '<span class="dash-empty">—</span>'}</td>
-                      <td>${renderVideoBadges(ed.video_formats)}</td>
-                      <td>${renderAudioBadges(ed.audio_formats, ed.accessibility)}</td>
+                      <td>${renderVideoBadges(ed.video_formats, env)}</td>
+                      <td>${renderAudioBadges(ed.audio_formats, ed.accessibility, env)}</td>
                       <td><a class="btn btn--secondary" href="${escapeHtml(edUrl)}" target="_blank" rel="noopener noreferrer sponsored">視聴</a></td>
                     </tr>
                   `;
@@ -520,7 +682,13 @@
     document.body.style.overflow = "";
   }
 
-  function clearFilters() {
+  function clearFilters(resetEnvironment = false) {
+    if (resetEnvironment) {
+      state.device = "all";
+      state.plan = "ad_free";
+      if (els.deviceSelect) els.deviceSelect.value = "all";
+      if (els.planSelect) els.planSelect.value = "ad_free";
+    }
     state.query = "";
     state.mediaType = "all";
     state.genre = "all";
@@ -539,16 +707,42 @@
     els.genreSelect.value = "all";
     els.yearSelect.value = "all";
     els.sortSelect.value = "title";
+    enforceEnvironmentCapabilities();
     syncPillUi();
     renderTable();
   }
 
   function bindEvents() {
+    let searchTimer = null;
     els.searchInput.addEventListener("input", (e) => {
-      state.query = e.target.value;
-      state.visibleCount = CONFIG.pageSize || 40;
-      renderTable();
+      const val = e.target.value;
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(() => {
+        state.query = val;
+        state.visibleCount = CONFIG.pageSize || 40;
+        renderTable();
+      }, 120);
     });
+
+    if (els.deviceSelect) {
+      els.deviceSelect.addEventListener("change", (e) => {
+        state.device = e.target.value;
+        state.visibleCount = CONFIG.pageSize || 40;
+        enforceEnvironmentCapabilities();
+        syncPillUi();
+        renderTable();
+      });
+    }
+
+    if (els.planSelect) {
+      els.planSelect.addEventListener("change", (e) => {
+        state.plan = e.target.value;
+        state.visibleCount = CONFIG.pageSize || 40;
+        enforceEnvironmentCapabilities();
+        syncPillUi();
+        renderTable();
+      });
+    }
 
     els.mediaSelect.addEventListener("change", (e) => {
       state.mediaType = e.target.value;
@@ -594,10 +788,16 @@
       btn.addEventListener("click", () => toggleSet(state.methods, btn.getAttribute("data-method")));
     });
     document.querySelectorAll("[data-video]").forEach((btn) => {
-      btn.addEventListener("click", () => toggleSet(state.videoFormats, btn.getAttribute("data-video")));
+      btn.addEventListener("click", () => {
+        if (btn.disabled) return;
+        toggleSet(state.videoFormats, btn.getAttribute("data-video"));
+      });
     });
     document.querySelectorAll("[data-audio]").forEach((btn) => {
-      btn.addEventListener("click", () => toggleSet(state.audioFormats, btn.getAttribute("data-audio")));
+      btn.addEventListener("click", () => {
+        if (btn.disabled) return;
+        toggleSet(state.audioFormats, btn.getAttribute("data-audio"));
+      });
     });
     document.querySelectorAll("[data-access]").forEach((btn) => {
       btn.addEventListener("click", () => toggleSet(state.accessibility, btn.getAttribute("data-access")));
@@ -610,18 +810,19 @@
       renderTable();
     });
 
-    els.clearBtn.addEventListener("click", clearFilters);
+    els.clearBtn.addEventListener("click", () => clearFilters(true));
 
     els.statsGrid.addEventListener("click", (e) => {
       const card = e.target.closest(".stat-card");
-      if (!card) return;
+      if (!card || card.disabled) return;
       const key = card.getAttribute("data-quick");
-      clearFilters();
+      clearFilters(false);
       if (key === "prime") state.viewingTier = "prime";
       else if (key === "uhd") state.videoFormats.add("UHD");
       else if (key === "dv") state.videoFormats.add("Dolby Vision");
       else if (key === "atmos") state.audioFormats.add("Dolby Atmos");
       else if (key === "51") state.audioFormats.add("5.1ch");
+      enforceEnvironmentCapabilities();
       syncPillUi();
       renderTable();
     });
@@ -668,37 +869,42 @@
     });
   }
 
-  function applyConfigUi() {
-    if (els.tmdbNotice) {
-      els.tmdbNotice.hidden = !CONFIG.showTmdbAttribution;
-    }
-    if (CONFIG.adsense && CONFIG.adsense.enabled) {
-      if (els.topAdSlot && CONFIG.adsense.topSlotId) els.topAdSlot.hidden = false;
-      if (els.bottomAdSlot && CONFIG.adsense.bottomSlotId) els.bottomAdSlot.hidden = false;
-    }
-  }
-
   async function init() {
-    applyConfigUi();
+    initEnvironmentControls();
     bindEvents();
     try {
       const res = await fetch("./data/catalog.json", { cache: "no-cache" });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = await res.json();
       state.catalog = data;
-      state.titles = Array.isArray(data.titles) ? data.titles : [];
+      const rawTitles = Array.isArray(data.titles) ? data.titles : [];
+
+      // Pre-build search index once for instant filtering even at 10,000+ titles
+      state.titles = rawTitles.map((t) => ({
+        ...t,
+        _search: [
+          t.title_ja,
+          t.title_en,
+          ...(t.genres || []),
+          ...(t.channels || []),
+          t.primary_asin,
+        ]
+          .join(" ")
+          .toLowerCase(),
+      }));
 
       if (els.updatedAt && data.generated_at) {
         els.updatedAt.textContent = `データ更新日: ${data.generated_at.slice(0, 10)}`;
       }
       renderStats(data.stats || {});
       populateDynamicSelects(state.titles);
+      enforceEnvironmentCapabilities();
       syncPillUi();
       renderTable();
     } catch (err) {
       els.tbody.innerHTML = "";
       els.emptyState.hidden = false;
-      els.emptyState.innerHTML = `<p>カタログデータ（<code>data/catalog.json</code>）の読み込みに失敗しました。ローカルサーバー経由で開いてください。（${escapeHtml(err.message)}）</p>`;
+      els.emptyState.innerHTML = `<p>カタログデータ（<code>data/catalog.json</code>）の読み込みに失敗しました。（${escapeHtml(err.message)}）</p>`;
     }
   }
 

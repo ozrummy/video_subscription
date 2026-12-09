@@ -45,7 +45,11 @@ def _rollup_viewing_tier(editions: list[dict[str, Any]]) -> str:
     return "unknown"
 
 
-def build_catalog(db_path: Path = DEFAULT_DB_PATH, output_path: Path = DEFAULT_OUTPUT) -> dict[str, Any]:
+def build_catalog(
+    db_path: Path = DEFAULT_DB_PATH,
+    output_path: Path = DEFAULT_OUTPUT,
+    minify: bool = False,
+) -> dict[str, Any]:
     conn = get_connection(db_path)
     title_rows = conn.execute("SELECT * FROM titles ORDER BY title_ja COLLATE NOCASE ASC").fetchall()
     edition_rows = conn.execute("SELECT * FROM amazon_editions ORDER BY label ASC, asin ASC").fetchall()
@@ -84,9 +88,14 @@ def build_catalog(db_path: Path = DEFAULT_DB_PATH, output_path: Path = DEFAULT_O
         )
         last_checked = max((e["last_checked"] for e in editions), default=tr["updated_at"][:10])
 
+        # Skip unfetched discovery stubs that don't have a real title or any verified edition yet
+        if tr["title_ja"].startswith("取得待ち (") and not editions:
+            continue
+
         compiled_titles.append(
             {
                 "id": tr["id"],
+                "platform": "prime_video",
                 "tmdb_id": tr["tmdb_id"],
                 "media_type": tr["media_type"],
                 "title_ja": tr["title_ja"],
@@ -130,7 +139,11 @@ def build_catalog(db_path: Path = DEFAULT_DB_PATH, output_path: Path = DEFAULT_O
     }
 
     output_path.parent.mkdir(parents=True, exist_ok=True)
-    output_path.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    if minify:
+        text = json.dumps(payload, ensure_ascii=False, separators=(",", ":")) + "\n"
+    else:
+        text = json.dumps(payload, ensure_ascii=False, indent=2) + "\n"
+    output_path.write_text(text, encoding="utf-8")
     return payload
 
 
@@ -152,9 +165,10 @@ def main() -> int:
     parser.add_argument("--db", type=Path, default=DEFAULT_DB_PATH, help="SQLite DB path")
     parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT, help="Output JSON path")
     parser.add_argument("--base-url", default="", help="Optional site base URL to also generate sitemap.xml")
+    parser.add_argument("--minify", action="store_true", help="Write compact minified JSON (recommended for 1000+ titles)")
     args = parser.parse_args()
 
-    payload = build_catalog(args.db, args.output)
+    payload = build_catalog(args.db, args.output, minify=args.minify)
     s = payload["stats"]
     print(
         f"[Build] Wrote {s['total']} titles to {args.output} "

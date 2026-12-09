@@ -483,9 +483,9 @@ def main() -> int:
                 print(f"  ! Request failed for {asin}: {exc}", file=sys.stderr)
                 continue
 
-            # Ensure parent title row exists (enables 100% TMDB-free operation!)
-            existing = conn.execute("SELECT id FROM titles WHERE id = ?", (title_id,)).fetchone()
-            if not existing:
+            # Ensure parent title row exists and replace discovery stub metadata with real scraped data
+            existing = conn.execute("SELECT id, title_ja FROM titles WHERE id = ?", (title_id,)).fetchone()
+            if not existing or (existing["title_ja"] or "").startswith("取得待ち ("):
                 upsert_title(
                     conn,
                     {
