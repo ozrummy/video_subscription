@@ -69,6 +69,12 @@ def init_schema(conn: sqlite3.Connection) -> None:
             detail TEXT DEFAULT '',
             updated_at TEXT NOT NULL
         );
+
+        CREATE TABLE IF NOT EXISTS fetched_asins (
+            asin TEXT PRIMARY KEY,
+            canonical_asin TEXT NOT NULL,
+            fetched_at TEXT NOT NULL
+        );
         """
     )
     conn.commit()

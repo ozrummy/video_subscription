@@ -84,6 +84,7 @@ class ParsedAmazonSpec:
     audio_formats: list[str] = field(default_factory=list)
     accessibility: list[str] = field(default_factory=list)
     sibling_seasons: list[tuple[str, str]] = field(default_factory=list)
+    related_asins: list[str] = field(default_factory=list)
     amazon_url: str = ""
 
     def __post_init__(self) -> None:
@@ -307,7 +308,8 @@ def parse_amazon_detail_html(html: str, asin: str) -> ParsedAmazonSpec:
             hdata = json.loads(hydration_sc.string)
             spec = _parse_hydration_json(hdata, asin)
             if spec is not None:
-                # Finalize tier & canonical badge order
+                related = sorted(set(re.findall(r"/gp/video/detail/(B0[A-Z0-9]{8})", hydration_sc.string)))
+                spec.related_asins = [a for a in related if a != spec.canonical_asin]
                 _finalize_spec(spec)
                 return spec
         except json.JSONDecodeError:
@@ -537,6 +539,16 @@ def main() -> int:
     parser.add_argument("--stale-days", type=int, default=7, help="Skip editions checked within N days")
     parser.add_argument("--limit", type=int, default=50, help="Max ASINs to fetch in one run")
     parser.add_argument("--discover-seasons", action="store_true", help="Also fetch sibling season ASINs")
+    parser.add_argument(
+        "--discover-related",
+        action="store_true",
+        help="Expand catalog graph by queuing related Prime Video ASINs found inside hydration JSON",
+    )
+    parser.add_argument(
+        "--seed-from-existing",
+        action="store_true",
+        help="When combined with --discover-related, start BFS from existing high-spec titles if no unfetched stubs remain",
+    )
     parser.add_argument("--workers", type=int, default=3, help="Concurrent HTTP workers (ignored with --playwright)")
     parser.add_argument("--playwright", action="store_true", help="Use Playwright Chromium instead of requests")
     parser.add_argument("--min-delay", type=float, default=float(os.getenv("AMAZON_MIN_DELAY", "0.6")))
@@ -544,6 +556,12 @@ def main() -> int:
     args = parser.parse_args()
 
     conn = get_connection(args.db)
+    known_edition_asins: set[str] = {
+        r[0] for r in conn.execute("SELECT asin FROM amazon_editions UNION SELECT asin FROM fetched_asins").fetchall()
+    }
+    known_stub_asins: set[str] = {
+        r[0] for r in conn.execute("SELECT primary_asin FROM titles WHERE primary_asin != ''").fetchall()
+    }
     queue: list[tuple[str, str, str]] = []  # (title_id, asin, default_label)
 
     raw_inputs = list(args.asin)
@@ -561,12 +579,13 @@ def main() -> int:
         queue.append((tid, asin, "本編"))
 
     if args.from_db:
-        # 1) Prioritize unfetched queued stubs first
+        # 1) Prioritize unfetched queued stubs first (excluding already-fetched alias ASINs)
         stub_rows = conn.execute(
             """
             SELECT id, primary_asin FROM titles
             WHERE primary_asin != ''
               AND primary_asin NOT IN (SELECT asin FROM amazon_editions)
+              AND primary_asin NOT IN (SELECT asin FROM fetched_asins)
             LIMIT ?
             """,
             (args.limit,),
@@ -590,6 +609,24 @@ def main() -> int:
             for r in rows:
                 queue.append((r["title_id"], r["asin"], r["label"]))
 
+        # 3) Optionally seed BFS from existing UHD/Atmos/Prime titles to discover their related titles
+        if not queue and args.discover_related and args.seed_from_existing:
+            seed_rows = conn.execute(
+                """
+                SELECT title_id, asin, label FROM amazon_editions
+                ORDER BY
+                    CASE WHEN audio_formats_json LIKE '%Dolby Atmos%' THEN 0
+                         WHEN video_formats_json LIKE '%Dolby Vision%' THEN 1
+                         WHEN video_formats_json LIKE '%UHD%' THEN 2
+                         WHEN viewing_tier = 'prime' THEN 3
+                         ELSE 4 END,
+                    asin ASC
+                LIMIT 120
+                """
+            ).fetchall()
+            for r in seed_rows:
+                queue.append((r["title_id"], r["asin"], r["label"]))
+
     if not queue:
         print("No ASINs queued. Pass --asin <ASIN>, --asin-file <file>, or --from-db.")
         return 0
@@ -599,9 +636,14 @@ def main() -> int:
     seen_asins: set[str] = set()
     processed = 0
     failed = 0
+    related_queued = 0
 
     def _save_spec(orig_title_id: str, orig_asin: str, default_label: str, spec: ParsedAmazonSpec) -> None:
-        nonlocal processed
+        nonlocal processed, related_queued
+        if "お試し見放題" in (spec.title or "") and spec.viewing_tier == "unknown":
+            spec.viewing_tier = "partial"
+            _add_unique(spec.access_methods, "prime")
+
         target_tid = compute_canonical_title_id(spec, orig_title_id)
         display_title = spec.parent_title if (spec.media_type == "series" and spec.parent_title) else spec.title
         if not display_title:
@@ -645,6 +687,19 @@ def main() -> int:
                 "last_checked": utc_now_iso()[:10],
             },
         )
+        now_ts = utc_now_iso()
+        conn.execute(
+            "INSERT OR REPLACE INTO fetched_asins (asin, canonical_asin, fetched_at) VALUES (?, ?, ?)",
+            (orig_asin, spec.canonical_asin, now_ts),
+        )
+        conn.execute(
+            "INSERT OR REPLACE INTO fetched_asins (asin, canonical_asin, fetched_at) VALUES (?, ?, ?)",
+            (spec.canonical_asin, spec.canonical_asin, now_ts),
+        )
+        known_edition_asins.add(orig_asin)
+        known_edition_asins.add(spec.canonical_asin)
+        known_stub_asins.add(spec.canonical_asin)
+
         # If the discovered alias ASIN differed from canonical ASIN, remove the alias stub so it isn't re-queued
         if orig_asin != spec.canonical_asin:
             conn.execute("DELETE FROM titles WHERE primary_asin = ? AND title_ja LIKE '取得待ち (%'", (orig_asin,))
@@ -653,8 +708,32 @@ def main() -> int:
 
         if args.discover_seasons:
             for s_asin, s_label in spec.sibling_seasons:
-                if s_asin not in seen_asins:
+                if s_asin not in seen_asins and s_asin not in known_edition_asins:
                     queue.append((target_tid, s_asin, s_label))
+
+        if args.discover_related and spec.related_asins:
+            for r_asin in spec.related_asins:
+                if r_asin in known_edition_asins or r_asin in known_stub_asins or r_asin in seen_asins:
+                    continue
+                known_stub_asins.add(r_asin)
+                upsert_title(
+                    conn,
+                    {
+                        "id": f"amazon-{r_asin}",
+                        "tmdb_id": None,
+                        "media_type": "movie",
+                        "title_ja": f"取得待ち ({r_asin})",
+                        "title_en": "",
+                        "release_year": None,
+                        "genres": [],
+                        "vote_average": None,
+                        "overview": "",
+                        "backdrop_url": "",
+                        "primary_asin": r_asin,
+                    },
+                )
+                queue.append((f"amazon-{r_asin}", r_asin, "本編"))
+                related_queued += 1
 
     def _worker_fetch(item: tuple[str, str, str]) -> tuple[tuple[str, str, str], ParsedAmazonSpec | None, str | None]:
         if stop_event.is_set():
