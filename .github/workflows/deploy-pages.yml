@@ -1,11 +1,6 @@
-name: Deploy Static Site to GitHub Pages
+name: Deploy Static Site to GitHub Pages (Optional)
 
 on:
-  push:
-    branches: ["main"]
-    paths:
-      - "site/**"
-      - ".github/workflows/deploy-pages.yml"
   workflow_dispatch:
 
 permissions:
