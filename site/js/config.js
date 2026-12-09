@@ -17,7 +17,7 @@
  */
 window.SITE_CONFIG = {
   siteName: "Prime Video 音質・画質カタログ",
-  siteUrl: "https://example.com",
+  siteUrl: "https://video-subscription.pages.dev",
   operatorName: "Prime AV Lab（運営者名を記載）",
   contactLabel: "お問い合わせフォーム / メールアドレスを設定",
   contactUrl: "mailto:contact@example.com",
