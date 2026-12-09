@@ -1,43 +1,33 @@
 #!/usr/bin/env python3
 """Polite, resumable collector for Amazon Prime Video Japan titles & AV-spec badges.
 
-Commercial / TMDB-free ready:
-  Extracts both title metadata (Japanese title, release year, genres, synopsis, media type)
-  AND Prime Video AV specs directly from `amazon.co.jp/gp/video/detail/<ASIN>` pages:
-    - Viewing tier: Prime見放題 (`prime`), 有料 (`paid`), 一部無料 (`partial`), 未判定 (`unknown`)
-    - Access methods: `prime`, `rent`, `buy`, `channel` (+ channel name if present)
-    - Video badges: `UHD`, `HDR`, `Dolby Vision`
-    - Audio badges: `Dolby Atmos`, `5.1ch`
-    - Accessibility badges: `字幕`, `音声ガイド`
-    - Sibling season ASINs (captures per-season spec differences like S1=5.1ch vs S2=Atmos)
-
-Usage:
-    # Add or refresh specific ASINs / Amazon URLs (works completely without TMDB)
-    python scripts/fetch_amazon_specs.py --asin B0CL428K5H --discover-seasons
-
-    # Batch from a text file containing one ASIN or Amazon Prime Video URL per line
-    python scripts/fetch_amazon_specs.py --asin-file my_asins.txt --discover-seasons --limit 30
-
-    # Refresh stale editions already stored in SQLite
-    python scripts/fetch_amazon_specs.py --from-db --limit 30 --stale-days 7
-
-    # Optional: render with local Playwright Chromium (`pip install playwright && playwright install chromium`)
-    python scripts/fetch_amazon_specs.py --from-db --playwright --limit 20
+Uses Amazon Japan's official `dv-web-page-hydration-data` JSON payload embedded in
+`https://www.amazon.co.jp/gp/video/detail/<ASIN>/` (with legacy `text/template` and
+DOM fallback) to extract authoritative metadata:
+  - Canonical ASIN, series grouping (`parentTitle`), Japanese title, media type
+  - Release year, genres, synopsis, IMDb rating, official Amazon artwork (`titleshot`)
+  - Viewing tier (`prime`, `paid`, `partial`, `unknown`), access methods (`prime`, `rent`, `buy`, `channel`), channel name
+  - Video flags: `UHD`, `HDR`, `Dolby Vision`
+  - Audio flags: `Dolby Atmos`, `5.1ch`
+  - Accessibility: `字幕`, `音声ガイド`
+  - Sibling season ASINs (so per-season differences are grouped under one series entry)
 
 Important:
-    This script intentionally uses conservative randomized delays and NEVER attempts to
-    bypass CAPTCHAs or bot-verification pages. If Amazon returns a bot check, the script
-    saves all progress and exits cleanly so you can resume later.
+    NEVER attempts to bypass CAPTCHAs or bot checks. If Amazon returns a bot-verification
+    page, all progress is committed to SQLite and the script exits cleanly with code 2.
 """
 
 from __future__ import annotations
 
 import argparse
+import concurrent.futures
+import hashlib
 import json
 import os
 import random
 import re
 import sys
+import threading
 import time
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
@@ -77,11 +67,15 @@ class BotCheckDetected(RuntimeError):
 @dataclass
 class ParsedAmazonSpec:
     asin: str
+    canonical_asin: str = ""
     title: str = ""
+    parent_title: str = ""
     media_type: str = "movie"
     release_year: int | None = None
     genres: list[str] = field(default_factory=list)
     overview: str = ""
+    vote_average: float | None = None
+    backdrop_url: str = ""
     label: str = "本編"
     viewing_tier: str = "unknown"
     access_methods: list[str] = field(default_factory=list)
@@ -93,8 +87,10 @@ class ParsedAmazonSpec:
     amazon_url: str = ""
 
     def __post_init__(self) -> None:
+        if not self.canonical_asin:
+            self.canonical_asin = self.asin
         if not self.amazon_url:
-            self.amazon_url = f"https://www.amazon.co.jp/gp/video/detail/{self.asin}/"
+            self.amazon_url = f"https://www.amazon.co.jp/gp/video/detail/{self.canonical_asin}/"
 
 
 def extract_asin(url_or_asin: str) -> str | None:
@@ -160,8 +156,141 @@ def _parse_badge_token(
     if any(k in norm for k in ("字幕", "closed caption", "subtitles", "cc")):
         if norm in ("cc", "字幕", "subtitles", "closed captions", "closed caption") or "字幕" in norm:
             _add_unique(accessibility, "字幕")
-    if any(k in norm for k in ("音声ガイド", "audio description", "audiodescription")) or norm == "ad":
+    if any(k in norm for k in ("音声ガイド", "audio description", "audiodescription", "音声の説明")) or norm == "ad":
         _add_unique(accessibility, "音声ガイド")
+
+
+def _parse_hydration_json(data: dict[str, Any], asin: str) -> ParsedAmazonSpec | None:
+    """Parse Amazon Japan Prime Video's `dv-web-page-hydration-data` JSON."""
+    body = data.get("init", {}).get("preparations", {}).get("body", {})
+    atf = body.get("atf", {}).get("state", {})
+    if not isinstance(atf, dict):
+        return None
+
+    pid = str(atf.get("pageTitleId") or asin).upper()
+    header_detail = (atf.get("detail") or {}).get("headerDetail") or {}
+    hd = header_detail.get(pid)
+    if not isinstance(hd, dict):
+        # Fallback to first entry in headerDetail
+        for k, v in header_detail.items():
+            if isinstance(v, dict):
+                pid = str(k).upper()
+                hd = v
+                break
+    if not isinstance(hd, dict):
+        return None
+
+    spec = ParsedAmazonSpec(asin=asin.upper(), canonical_asin=pid)
+    spec.title = str(hd.get("title") or "").strip()
+    spec.parent_title = str(hd.get("parentTitle") or "").strip()
+    title_type = str(hd.get("titleType") or "").lower()
+    if title_type in ("season", "tv", "series", "episode"):
+        spec.media_type = "series"
+    else:
+        spec.media_type = "movie"
+
+    season_num = hd.get("seasonNumber")
+    if isinstance(season_num, int):
+        spec.media_type = "series"
+        spec.label = f"シーズン{season_num}"
+    elif spec.media_type == "series":
+        spec.label = "シーズン1"
+
+    ry = hd.get("releaseYear")
+    if isinstance(ry, int) and 1900 <= ry <= 2100:
+        spec.release_year = ry
+
+    spec.overview = str(hd.get("synopsis") or "").strip()
+
+    for g in hd.get("genres") or []:
+        if isinstance(g, dict) and isinstance(g.get("text"), str):
+            _add_unique(spec.genres, g["text"])
+        elif isinstance(g, str):
+            _add_unique(spec.genres, g)
+
+    # Official Amazon artwork (titleshot -> heroshot -> covershot -> packshot)
+    images = hd.get("images") or {}
+    if isinstance(images, dict):
+        for img_key in ("titleshot", "heroshot", "covershot", "packshot"):
+            val = images.get(img_key)
+            if isinstance(val, str) and val.startswith("http"):
+                spec.backdrop_url = val
+                break
+
+    # IMDb rating
+    imdb_info = (atf.get("imdb") or {}).get(pid) or {}
+    if isinstance(imdb_info, dict):
+        score = imdb_info.get("score")
+        if isinstance(score, (int, float)) and score > 0:
+            spec.vote_average = round(float(score), 1)
+
+    # Authoritative video / audio / accessibility booleans
+    if hd.get("isUhd") is True:
+        _add_unique(spec.video_formats, "UHD")
+    if hd.get("isHdr") is True or hd.get("isHdr10Plus") is True:
+        _add_unique(spec.video_formats, "HDR")
+    if hd.get("isDolbyVision") is True:
+        _add_unique(spec.video_formats, "Dolby Vision")
+    if hd.get("isDolbyAtmos") is True:
+        _add_unique(spec.audio_formats, "Dolby Atmos")
+    if hd.get("isDolby51") is True:
+        _add_unique(spec.audio_formats, "5.1ch")
+    if hd.get("isClosedCaption") is True:
+        _add_unique(spec.accessibility, "字幕")
+    if hd.get("isAd") is True:
+        _add_unique(spec.accessibility, "音声ガイド")
+
+    # Viewing tier / access methods from isPrime + action.atf[pid]
+    if hd.get("isPrime") is True:
+        _add_unique(spec.access_methods, "prime")
+
+    act = ((atf.get("action") or {}).get("atf") or {}).get(pid) or {}
+    if isinstance(act, dict):
+        msgs = act.get("messages") or {}
+        provider_logo = msgs.get("providerLogo") or {}
+        provider_alt = str(provider_logo.get("altText") or "").strip()
+        focus_str = str(((msgs.get("focusMessage") or {}).get("dvMessage") or {}).get("string") or "")
+
+        if provider_alt.lower() == "prime" or "プライム" in focus_str or "無料で観る" in focus_str:
+            _add_unique(spec.access_methods, "prime")
+        elif provider_alt:
+            _add_unique(spec.access_methods, "channel")
+            spec.channel = provider_alt
+
+        # Inspect primaryActions & secondaryActions for rent/buy/channel offers
+        for action_list_key in ("primaryActions", "secondaryActions"):
+            for btn in act.get(action_list_key) or []:
+                if not isinstance(btn, dict):
+                    continue
+                blob = json.dumps(btn, ensure_ascii=False)
+                if any(k in blob for k in ("signup_prime", "プライムに登録", "Primeで観る", "プライム会員特典")):
+                    _add_unique(spec.access_methods, "prime")
+                if any(k in blob for k in ("レンタル", '"RENT"', "rent_")):
+                    _add_unique(spec.access_methods, "rent")
+                if any(k in blob for k in ("購入", '"BUY"', "buy_")):
+                    _add_unique(spec.access_methods, "buy")
+                if any(k in blob for k in ("チャンネル", "無料体験", "signup_channel", "SUBSCRIPTION")):
+                    if "プライム" not in blob:
+                        _add_unique(spec.access_methods, "channel")
+
+    # Sibling seasons
+    seasons_map = atf.get("seasons") or {}
+    season_list = seasons_map.get(pid) if isinstance(seasons_map, dict) else []
+    if isinstance(season_list, list):
+        for s in season_list:
+            if not isinstance(s, dict):
+                continue
+            s_asin = extract_asin(str(s.get("seasonId") or s.get("seasonLink") or ""))
+            s_label = str(s.get("displayName") or "").strip()
+            if not s_label and isinstance(s.get("sequenceNumber"), int):
+                s_label = f"シーズン{s['sequenceNumber']}"
+            if s_asin and s_label:
+                spec.media_type = "series"
+                pair = (s_asin, s_label)
+                if pair not in spec.sibling_seasons:
+                    spec.sibling_seasons.append(pair)
+
+    return spec
 
 
 def parse_amazon_detail_html(html: str, asin: str) -> ParsedAmazonSpec:
@@ -170,12 +299,31 @@ def parse_amazon_detail_html(html: str, asin: str) -> ParsedAmazonSpec:
         raise BotCheckDetected("Amazon returned a CAPTCHA / bot verification page.")
 
     soup = BeautifulSoup(html, "lxml")
+
+    # 1) Primary parser: official `dv-web-page-hydration-data` JSON
+    hydration_sc = soup.find("script", id="dv-web-page-hydration-data")
+    if hydration_sc and hydration_sc.string:
+        try:
+            hdata = json.loads(hydration_sc.string)
+            spec = _parse_hydration_json(hdata, asin)
+            if spec is not None:
+                # Finalize tier & canonical badge order
+                _finalize_spec(spec)
+                return spec
+        except json.JSONDecodeError:
+            pass
+
+    # 2) Legacy fallback parser (`text/template` + DOM selectors)
     spec = ParsedAmazonSpec(asin=asin.upper())
 
-    # 1) Page title, synopsis, release year, genres from DOM
     h1 = soup.select_one('[data-automation-id="title"], h1')
     if h1:
         spec.title = h1.get_text(" ", strip=True)
+    if not spec.title and soup.title:
+        t = soup.title.get_text(" ", strip=True)
+        t = re.sub(r"^Amazon\.co\.jp:\s*", "", t)
+        t = re.sub(r"を観る\s*\|\s*Prime Video.*$", "", t)
+        spec.title = t.strip()
 
     synopsis_el = soup.select_one('[data-automation-id="synopsis"], [data-testid="synopsis"]')
     if synopsis_el:
@@ -187,10 +335,9 @@ def parse_amazon_detail_html(html: str, asin: str) -> ParsedAmazonSpec:
         if m_y:
             spec.release_year = int(m_y.group(1))
 
-    for g_el in soup.select('[data-testid="genre-texts"] a, [data-automation-id="genre-links"] a'):
+    for g_el in soup.select('[data-testid="genre-texts"] a, [data-automation-id="genre-links"] a, [data-testid="dv-node-dp-genres"] a'):
         _add_unique(spec.genres, g_el.get_text(" ", strip=True))
 
-    # 2) Inspect embedded SSR state JSON (<script type="text/template">)
     for script in soup.find_all("script", attrs={"type": "text/template"}):
         raw = (script.string or "").strip()
         if not raw.startswith("{"):
@@ -248,7 +395,7 @@ def parse_amazon_detail_html(html: str, asin: str) -> ParsedAmazonSpec:
                 _add_unique(spec.video_formats, "Dolby Vision")
             if node.get("isDolbyAtmos") is True:
                 _add_unique(spec.audio_formats, "Dolby Atmos")
-            if node.get("isSurround") is True or node.get("has51Audio") is True:
+            if node.get("isDolby51") is True or node.get("isSurround") is True or node.get("has51Audio") is True:
                 _add_unique(spec.audio_formats, "5.1ch")
 
             season_num = node.get("seasonNumber")
@@ -271,7 +418,6 @@ def parse_amazon_detail_html(html: str, asin: str) -> ParsedAmazonSpec:
                         if pair not in spec.sibling_seasons:
                             spec.sibling_seasons.append(pair)
 
-    # 3) Inspect visible DOM badge elements
     badge_selectors = (
         '[data-automation-id*="badge"]',
         '[data-testid*="badge"]',
@@ -293,7 +439,6 @@ def parse_amazon_detail_html(html: str, asin: str) -> ParsedAmazonSpec:
             )
             _parse_badge_token(text, spec.video_formats, spec.audio_formats, spec.accessibility)
 
-    # 4) Inspect viewing / offer text
     offer_region = soup.select_one(
         '[data-automation-id="atf-entitlement-message"], '
         '[data-automation-id="buybox"], '
@@ -310,13 +455,7 @@ def parse_amazon_detail_html(html: str, asin: str) -> ParsedAmazonSpec:
         _add_unique(spec.access_methods, "buy")
     if any(k in offer_text for k in ("チャンネル", "無料体験を始める", "サブスクリプションに登録")):
         _add_unique(spec.access_methods, "channel")
-        m_ch = re.search(r"([^\s「」]+)(?:チャンネル|の無料体験)", offer_text)
-        if m_ch and not spec.channel:
-            candidate = m_ch.group(1)
-            if len(candidate) <= 30 and "プライム" not in candidate:
-                spec.channel = candidate
 
-    # Season selector fallback from DOM links
     for a in soup.select('a[href*="/gp/video/detail/"]'):
         link_text = a.get_text(" ", strip=True)
         if re.search(r"(シーズン\s*\d+|Season\s*\d+)", link_text, re.I):
@@ -327,6 +466,11 @@ def parse_amazon_detail_html(html: str, asin: str) -> ParsedAmazonSpec:
                 if pair not in spec.sibling_seasons:
                     spec.sibling_seasons.append(pair)
 
+    _finalize_spec(spec)
+    return spec
+
+
+def _finalize_spec(spec: ParsedAmazonSpec) -> None:
     has_prime = "prime" in spec.access_methods
     has_paid = any(m in spec.access_methods for m in ("rent", "buy", "channel"))
     if has_prime:
@@ -343,7 +487,15 @@ def parse_amazon_detail_html(html: str, asin: str) -> ParsedAmazonSpec:
     spec.audio_formats = [a for a in audio_order if a in spec.audio_formats]
     spec.accessibility = [x for x in access_order if x in spec.accessibility]
 
-    return spec
+
+def compute_canonical_title_id(spec: ParsedAmazonSpec, fallback_id: str) -> str:
+    """Group multiple seasons of the same series under one stable title_id."""
+    if spec.media_type == "series" and spec.parent_title:
+        digest = hashlib.sha1(spec.parent_title.strip().lower().encode("utf-8")).hexdigest()[:12]
+        return f"amz-series-{digest}"
+    if fallback_id and not fallback_id.startswith("amazon-"):
+        return fallback_id
+    return f"amz-{spec.canonical_asin}"
 
 
 def fetch_html_requests(url: str, session: requests.Session) -> str:
@@ -381,13 +533,14 @@ def main() -> int:
     parser.add_argument("--asin", action="append", default=[], help="Specific ASIN or Amazon URL to inspect")
     parser.add_argument("--asin-file", type=Path, help="Text file with one ASIN or Amazon URL per line")
     parser.add_argument("--title-id", default="", help="Optional existing title_id when using --asin")
-    parser.add_argument("--from-db", action="store_true", help="Refresh stale editions/ASINs stored in SQLite")
+    parser.add_argument("--from-db", action="store_true", help="Fetch queued stubs & refresh stale editions in SQLite")
     parser.add_argument("--stale-days", type=int, default=7, help="Skip editions checked within N days")
-    parser.add_argument("--limit", type=int, default=30, help="Max ASINs to fetch in one run")
+    parser.add_argument("--limit", type=int, default=50, help="Max ASINs to fetch in one run")
     parser.add_argument("--discover-seasons", action="store_true", help="Also fetch sibling season ASINs")
+    parser.add_argument("--workers", type=int, default=3, help="Concurrent HTTP workers (ignored with --playwright)")
     parser.add_argument("--playwright", action="store_true", help="Use Playwright Chromium instead of requests")
-    parser.add_argument("--min-delay", type=float, default=float(os.getenv("AMAZON_MIN_DELAY", "3.5")))
-    parser.add_argument("--max-delay", type=float, default=float(os.getenv("AMAZON_MAX_DELAY", "7.0")))
+    parser.add_argument("--min-delay", type=float, default=float(os.getenv("AMAZON_MIN_DELAY", "0.6")))
+    parser.add_argument("--max-delay", type=float, default=float(os.getenv("AMAZON_MAX_DELAY", "1.4")))
     args = parser.parse_args()
 
     conn = get_connection(args.db)
@@ -403,147 +556,196 @@ def main() -> int:
     for raw in raw_inputs:
         asin = extract_asin(raw)
         if not asin:
-            print(f"Skipping invalid ASIN/URL: {raw}", file=sys.stderr)
             continue
         tid = args.title_id or f"amazon-{asin}"
         queue.append((tid, asin, "本編"))
 
     if args.from_db:
-        cutoff = (datetime.now(timezone.utc) - timedelta(days=args.stale_days)).strftime("%Y-%m-%d")
-        rows = conn.execute(
+        # 1) Prioritize unfetched queued stubs first
+        stub_rows = conn.execute(
             """
-            SELECT title_id, asin, label FROM amazon_editions
-            WHERE last_checked < ?
-            ORDER BY last_checked ASC
+            SELECT id, primary_asin FROM titles
+            WHERE primary_asin != ''
+              AND primary_asin NOT IN (SELECT asin FROM amazon_editions)
             LIMIT ?
             """,
-            (cutoff, args.limit),
+            (args.limit,),
         ).fetchall()
-        for r in rows:
-            queue.append((r["title_id"], r["asin"], r["label"]))
+        for r in stub_rows:
+            queue.append((r["id"], r["primary_asin"], "本編"))
 
+        # 2) Then refresh stale editions if capacity remains
         if len(queue) < args.limit:
             remaining = args.limit - len(queue)
-            title_rows = conn.execute(
+            cutoff = (datetime.now(timezone.utc) - timedelta(days=args.stale_days)).strftime("%Y-%m-%d")
+            rows = conn.execute(
                 """
-                SELECT id, primary_asin FROM titles
-                WHERE primary_asin != ''
-                  AND primary_asin NOT IN (SELECT asin FROM amazon_editions)
+                SELECT title_id, asin, label FROM amazon_editions
+                WHERE last_checked < ?
+                ORDER BY last_checked ASC
                 LIMIT ?
                 """,
-                (remaining,),
+                (cutoff, remaining),
             ).fetchall()
-            for r in title_rows:
-                queue.append((r["id"], r["primary_asin"], "本編"))
+            for r in rows:
+                queue.append((r["title_id"], r["asin"], r["label"]))
 
     if not queue:
         print("No ASINs queued. Pass --asin <ASIN>, --asin-file <file>, or --from-db.")
         return 0
 
-    session = build_http_session()
-    pw_ctx = None
-    browser = None
-    page = None
-
-    if args.playwright:
-        try:
-            from playwright.sync_api import sync_playwright
-        except ImportError:
-            print("Playwright is not installed. Run: pip install playwright && playwright install chromium", file=sys.stderr)
-            return 1
-        pw_ctx = sync_playwright().start()
-        browser = pw_ctx.chromium.launch(headless=True)
-        context = browser.new_context(locale="ja-JP")
-        page = context.new_page()
-
-    seen: set[str] = set()
+    stop_event = threading.Event()
+    bot_error: list[str] = []
+    seen_asins: set[str] = set()
     processed = 0
+    failed = 0
+
+    def _save_spec(orig_title_id: str, orig_asin: str, default_label: str, spec: ParsedAmazonSpec) -> None:
+        nonlocal processed
+        target_tid = compute_canonical_title_id(spec, orig_title_id)
+        display_title = spec.parent_title if (spec.media_type == "series" and spec.parent_title) else spec.title
+        if not display_title:
+            display_title = f"Prime Video ({spec.canonical_asin})"
+
+        # Clean up temporary stub row if canonical id differs
+        if orig_title_id != target_tid and orig_title_id.startswith("amazon-"):
+            conn.execute("DELETE FROM titles WHERE id = ? AND title_ja LIKE '取得待ち (%'", (orig_title_id,))
+
+        upsert_title(
+            conn,
+            {
+                "id": target_tid,
+                "tmdb_id": None,
+                "media_type": spec.media_type,
+                "title_ja": display_title,
+                "title_en": "",
+                "release_year": spec.release_year,
+                "genres": spec.genres,
+                "vote_average": spec.vote_average,
+                "overview": spec.overview,
+                "backdrop_url": spec.backdrop_url,
+                "primary_asin": spec.canonical_asin,
+            },
+        )
+
+        label = spec.label if spec.label != "本編" else default_label
+        upsert_edition(
+            conn,
+            {
+                "asin": spec.canonical_asin,
+                "title_id": target_tid,
+                "label": label,
+                "viewing_tier": spec.viewing_tier,
+                "access_methods": spec.access_methods,
+                "channel": spec.channel,
+                "video_formats": spec.video_formats,
+                "audio_formats": spec.audio_formats,
+                "accessibility": spec.accessibility,
+                "amazon_url": spec.amazon_url,
+                "last_checked": utc_now_iso()[:10],
+            },
+        )
+        # If the discovered alias ASIN differed from canonical ASIN, remove the alias stub so it isn't re-queued
+        if orig_asin != spec.canonical_asin:
+            conn.execute("DELETE FROM titles WHERE primary_asin = ? AND title_ja LIKE '取得待ち (%'", (orig_asin,))
+
+        processed += 1
+
+        if args.discover_seasons:
+            for s_asin, s_label in spec.sibling_seasons:
+                if s_asin not in seen_asins:
+                    queue.append((target_tid, s_asin, s_label))
+
+    def _worker_fetch(item: tuple[str, str, str]) -> tuple[tuple[str, str, str], ParsedAmazonSpec | None, str | None]:
+        if stop_event.is_set():
+            return item, None, "stopped"
+        _, asin, _ = item
+        url = f"https://www.amazon.co.jp/gp/video/detail/{asin}/"
+        sess = build_http_session()
+        try:
+            time.sleep(random.uniform(args.min_delay, args.max_delay))
+            html = fetch_html_requests(url, sess)
+            spec = parse_amazon_detail_html(html, asin)
+            return item, spec, None
+        except BotCheckDetected as exc:
+            stop_event.set()
+            return item, None, f"BOT_CHECK:{exc}"
+        except requests.RequestException as exc:
+            return item, None, f"HTTP:{exc}"
+        finally:
+            sess.close()
 
     try:
-        while queue and processed < args.limit:
-            title_id, asin, default_label = queue.pop(0)
-            if asin in seen:
-                continue
-            seen.add(asin)
+        if args.playwright:
+            from playwright.sync_api import sync_playwright
 
-            url = f"https://www.amazon.co.jp/gp/video/detail/{asin}/"
-            print(f"[{processed + 1}/{args.limit}] Fetching {asin} ({url})...")
-            try:
-                html = fetch_html_playwright(url, page) if args.playwright else fetch_html_requests(url, session)
-                spec = parse_amazon_detail_html(html, asin)
-            except BotCheckDetected as exc:
-                print(
-                    f"\n[STOPPED] {exc}\n"
-                    "Progress has been saved. Wait a while or run from a local residential IP in smaller batches, then resume.",
-                    file=sys.stderr,
-                )
-                record_scrape_status(conn, "amazon_last_run", "bot_check_paused", f"asin={asin}, processed={processed}")
-                return 2
-            except requests.RequestException as exc:
-                print(f"  ! Request failed for {asin}: {exc}", file=sys.stderr)
-                continue
+            with sync_playwright() as p:
+                browser = p.chromium.launch(headless=True)
+                page = browser.new_context(locale="ja-JP").new_page()
+                while queue and processed < args.limit:
+                    item = queue.pop(0)
+                    tid, asin, default_label = item
+                    if asin in seen_asins:
+                        continue
+                    seen_asins.add(asin)
+                    url = f"https://www.amazon.co.jp/gp/video/detail/{asin}/"
+                    try:
+                        html = fetch_html_playwright(url, page)
+                        spec = parse_amazon_detail_html(html, asin)
+                        _save_spec(tid, asin, default_label, spec)
+                        conn.commit()
+                    except BotCheckDetected as exc:
+                        bot_error.append(str(exc))
+                        break
+                    except Exception as exc:
+                        failed += 1
+                        print(f"  ! Failed {asin}: {exc}", file=sys.stderr)
+                    time.sleep(random.uniform(args.min_delay, args.max_delay))
+                browser.close()
+        else:
+            workers = max(1, min(args.workers, 8))
+            with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as pool:
+                while queue and processed < args.limit and not stop_event.is_set():
+                    batch: list[tuple[str, str, str]] = []
+                    while queue and len(batch) < workers * 4 and (processed + len(batch)) < args.limit:
+                        item = queue.pop(0)
+                        if item[1] in seen_asins:
+                            continue
+                        seen_asins.add(item[1])
+                        batch.append(item)
+                    if not batch:
+                        break
 
-            # Ensure parent title row exists and replace discovery stub metadata with real scraped data
-            existing = conn.execute("SELECT id, title_ja FROM titles WHERE id = ?", (title_id,)).fetchone()
-            if not existing or (existing["title_ja"] or "").startswith("取得待ち ("):
-                upsert_title(
-                    conn,
-                    {
-                        "id": title_id,
-                        "tmdb_id": None,
-                        "media_type": spec.media_type,
-                        "title_ja": spec.title or f"Prime Video ({spec.asin})",
-                        "title_en": "",
-                        "release_year": spec.release_year,
-                        "genres": spec.genres,
-                        "vote_average": None,
-                        "overview": spec.overview,
-                        "backdrop_url": "",
-                        "primary_asin": spec.asin,
-                    },
-                )
+                    for item, spec, err in pool.map(_worker_fetch, batch):
+                        tid, asin, default_label = item
+                        if err and err.startswith("BOT_CHECK:"):
+                            bot_error.append(err)
+                            continue
+                        if err or spec is None:
+                            failed += 1
+                            # Clean dead stub (404 / unavailable) so it doesn't stall future runs
+                            if err and "404" in err:
+                                conn.execute("DELETE FROM titles WHERE primary_asin = ? AND title_ja LIKE '取得待ち (%'", (asin,))
+                            continue
+                        _save_spec(tid, asin, default_label, spec)
+                        if processed % 25 == 0:
+                            print(
+                                f"  [{processed}/{args.limit}] {spec.parent_title or spec.title} "
+                                f"| tier={spec.viewing_tier} video={spec.video_formats} audio={spec.audio_formats}",
+                                flush=True,
+                            )
+                    conn.commit()
 
-            label = spec.label if spec.label != "本編" else default_label
-            upsert_edition(
-                conn,
-                {
-                    "asin": spec.asin,
-                    "title_id": title_id,
-                    "label": label,
-                    "viewing_tier": spec.viewing_tier,
-                    "access_methods": spec.access_methods,
-                    "channel": spec.channel,
-                    "video_formats": spec.video_formats,
-                    "audio_formats": spec.audio_formats,
-                    "accessibility": spec.accessibility,
-                    "amazon_url": spec.amazon_url,
-                    "last_checked": utc_now_iso()[:10],
-                },
-            )
-            conn.commit()
-            processed += 1
-            print(
-                f"  -> {spec.title or asin} | tier={spec.viewing_tier} video={spec.video_formats} "
-                f"audio={spec.audio_formats} access={spec.accessibility}"
-            )
+        if bot_error:
+            record_scrape_status(conn, "amazon_last_run", "bot_check_paused", f"processed={processed}, failed={failed}")
+            print(f"\n[STOPPED] {bot_error[0]} (saved {processed} items).", file=sys.stderr)
+            return 2
 
-            if args.discover_seasons:
-                for s_asin, s_label in spec.sibling_seasons:
-                    if s_asin not in seen:
-                        queue.append((title_id, s_asin, s_label))
-
-            if queue and processed < args.limit:
-                delay = random.uniform(args.min_delay, args.max_delay)
-                time.sleep(delay)
-
-        record_scrape_status(conn, "amazon_last_run", "ok", f"processed={processed}")
-        print(f"[Amazon] Done. Updated {processed} edition(s).")
+        record_scrape_status(conn, "amazon_last_run", "ok", f"processed={processed}, failed={failed}")
+        print(f"[Amazon] Done. Updated {processed} edition(s) (skipped/failed={failed}).")
         return 0
     finally:
-        if browser:
-            browser.close()
-        if pw_ctx:
-            pw_ctx.stop()
+        conn.commit()
         conn.close()
 
 
